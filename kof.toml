@@ -1,0 +1,15 @@
+[project]
+name = "monarch-linguabridge"
+
+[backend]
+target = "jvm"
+
+[frontend]
+target = "js"
+
+[server]
+port = 8080
+
+[sources]
+app = "src"
+test = "test"
