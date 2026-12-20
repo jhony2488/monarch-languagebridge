@@ -1,0 +1,37 @@
+import java.net.URL
+import java.io.InputStream
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.Paths
+import java.nio.file.StandardCopyOption
+
+main(args: String[]) {
+    String urlStr = "https://huggingface.co/bartowski/Qwen2.5-3B-Instruct-GGUF/resolve/main/Qwen2.5-3B-Instruct-Q4_K_M.gguf"
+
+    Path dir = Paths.get("./models")
+    Bool existe = Files.exists(dir)
+
+    if(!existe){
+        Files.createDirectories(dir)
+    }
+
+    Path target = Paths.get("./models/Qwen2.5-3B-Instruct-Q4_K_M.gguf")
+    Path temp = Paths.get("./models/Qwen2.5-3B-Instruct-Q4_K_M.gguf.part")
+
+    if (Files.exists(target) && Files.size(target) > 1000000000L) {
+        println("Modelo ja presente: " + target)
+        return
+    }
+
+    println("Baixando modelo via stream...")
+    URL url = new URL(urlStr)
+    InputStream input = url.openStream()
+    try {
+        Files.copy(input, temp, StandardCopyOption.REPLACE_EXISTING)
+    } finally {
+        input.close()
+    }
+
+    Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING)
+    println("Modelo pronto em: " + target)
+}
