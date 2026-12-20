@@ -8,13 +8,13 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
-public class LocalLlmRuntime {
+class LocalLlmRuntime {
 
     private static String activeBaseUrl = "";
     private static String activeProvider = "";
     private java.lang.Long managedHandle = -1L
 
-    public static detectInstalled(): List<String> {
+     static detectInstalled(): List<String> {
         List<String> found = new ArrayList<>();
         String localAppData = process.run("cmd.exe", "/c", "echo %LOCALAPPDATA%").stdout.trim()
 
@@ -48,7 +48,7 @@ public class LocalLlmRuntime {
         return found;
     }
 
-    public startAndWarm(String provider, String ggufPath, Bool keepWarm): String {
+     startAndWarm(String provider, String ggufPath, Bool keepWarm): String {
         return this.startAndWarm(provider, ggufPath, "linguabridge-qwen", "", keepWarm)
     }
 
@@ -68,7 +68,7 @@ public class LocalLlmRuntime {
         return res.stdout == "200" || res.stdout == "401"
     }
 
-     postJsonLocal(url: String, jsonBody: String): Int {
+    private postJsonLocal(url: String, jsonBody: String): Int {
         val res = process.run(
             "curl.exe",
             "-s",
@@ -90,7 +90,7 @@ public class LocalLlmRuntime {
         return 1
     }
 
-     postJsonAuth(url: String, apiKey: String, jsonBody: String): Int {
+    private postJsonAuth(url: String, apiKey: String, jsonBody: String): Int {
         if (apiKey == "") {
             return postJsonLocal(url, jsonBody)
         }
@@ -116,12 +116,12 @@ public class LocalLlmRuntime {
         return 1
     }
 
-     hasInPath(exeName: String): Bool {
+    private hasInPath(exeName: String): Bool {
         val res = process.run("where.exe", exeName)
         return res.exitCode == 0
     }
 
-     pathExists(path: String): Bool {
+    private pathExists(path: String): Bool {
         val res = process.run("cmd.exe", "/c", "if exist \"" + path + "\" (exit 0) else (exit 1)")
         return res.exitCode == 0
     }
@@ -167,7 +167,7 @@ public class LocalLlmRuntime {
         return false
     }
 
-     isProviderAvailable(provider: String): Bool {
+    isProviderAvailable(provider: String): Bool {
         if (provider == "llama.cpp") {
             return hasInPath("llama-server.exe") || pathExists(".\\llama-server.exe") || httpAlive("http://127.0.0.1:8080/health")
         }
@@ -195,7 +195,7 @@ public class LocalLlmRuntime {
         return false
     }
 
-     startAndWarm(
+    startAndWarm(
         provider: String,
         ggufPath: String,
         modelName: String,
@@ -322,7 +322,7 @@ public class LocalLlmRuntime {
         return ""
     }
 
-     stopManaged() {
+    stopManaged() {
         if (managedHandle != -1L) {
             managedHandle.kill()
             managedHandle = -1L
