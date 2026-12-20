@@ -1,0 +1,346 @@
+package lingua_bridge
+
+import kof.process
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
+
+public class LocalLlmRuntime {
+
+    private static String activeBaseUrl = "";
+    private static String activeProvider = "";
+    private java.lang.Long managedHandle = -1L
+
+    public static detectInstalled(): List<String> {
+        List<String> found = new ArrayList<>();
+        String localAppData = process.run("cmd.exe", "/c", "echo %LOCALAPPDATA%").stdout.trim()
+
+        if (hasInPath("llama-server.exe") || new File(".\\llama-server.exe").exists()) {
+            found.add("llama.cpp");
+        }
+        if (hasInPath("ollama.exe") || httpAlive("http://127.0.0.1:11434/api/tags")) {
+            found.add("ollama");
+        }
+        if (hasInPath("lms.exe")
+                || (localAppData != "" && new File(localAppData + "\\LM-Studio\\LM Studio.exe").exists())
+                || httpAlive("http://127.0.0.1:1234/v1/models")) {
+            found.add("lmstudio");
+        }
+        if ((localAppData != "" && new File(localAppData + "\\Programs\\Jan\\Jan.exe").exists())
+                || httpAlive("http://127.0.0.1:1337/v1/models")) {
+            found.add("jan");
+        }
+        if (hasInPath("local-ai.exe") || httpAlive("http://127.0.0.1:8080/v1/models")) {
+            found.add("localai");
+        }
+        if (hasInPath("vllm.exe") || hasInPath("vllm")) {
+            found.add("vllm");
+        }
+        if (localAppData != "" && new File(localAppData + "\\Programs\\AnythingLLM\\AnythingLLM.exe").exists()) {
+            found.add("anythingllm");
+        }
+        if (localAppData != "" && new File(localAppData + "\\nomic.ai\\GPT4All\\gpt4all.exe").exists()) {
+            found.add("gpt4all");
+        }
+        return found;
+    }
+
+    // 2. APONTAR PARA O MODELO E SUBIR O SERVIDOR
+    public startAndWarm(String provider, String ggufPath, Bool keepWarm): String {
+        return this.startAndWarm(provider, ggufPath, "linguabridge-qwen", "", keepWarm)
+    }
+
+
+    // =========================================================================
+    // 1. HELPERS HTTP / SO (substituem URL, HttpURLConnection, System e Files)
+    // =========================================================================
+     httpAlive(url: String): Bool {
+        val res = process.run(
+            "curl.exe",
+            "-s",
+            "-o", "NUL",
+            "-w", "%{http_code}",
+            "--connect-timeout", "2",
+            "--max-time", "3",
+            url
+        )
+        if (res.exitCode != 0) {
+            return false
+        }
+        return res.stdout == "200" || res.stdout == "401"
+    }
+
+     postJsonLocal(url: String, jsonBody: String): Int {
+        val res = process.run(
+            "curl.exe",
+            "-s",
+            "-o", "NUL",
+            "-w", "%{http_code}",
+            "--connect-timeout", "5",
+            "--max-time", "30",
+            "-X", "POST",
+            "-H", "Content-Type: application/json",
+            "-d", jsonBody,
+            url
+        )
+        if (res.exitCode != 0) {
+            return 0
+        }
+        if (res.stdout == "200") {
+            return 200
+        }
+        return 1
+    }
+
+     postJsonAuth(url: String, apiKey: String, jsonBody: String): Int {
+        if (apiKey == "") {
+            return postJsonLocal(url, jsonBody)
+        }
+        val res = process.run(
+            "curl.exe",
+            "-s",
+            "-o", "NUL",
+            "-w", "%{http_code}",
+            "--connect-timeout", "5",
+            "--max-time", "30",
+            "-X", "POST",
+            "-H", "Content-Type: application/json",
+            "-H", "Authorization: Bearer " + apiKey,
+            "-d", jsonBody,
+            url
+        )
+        if (res.exitCode != 0) {
+            return 0
+        }
+        if (res.stdout == "200") {
+            return 200
+        }
+        return 1
+    }
+
+     hasInPath(exeName: String): Bool {
+        val res = process.run("where.exe", exeName)
+        return res.exitCode == 0
+    }
+
+     pathExists(path: String): Bool {
+        val res = process.run("cmd.exe", "/c", "if exist \"" + path + "\" (exit 0) else (exit 1)")
+        return res.exitCode == 0
+    }
+
+    // =========================================================================
+    // 2. WARMUP UNIVERSAL (cobre todos os contratos: OpenAI, Ollama, AnythingLLM)
+    // =========================================================================
+     warmupOpenAi(baseUrl: String, modelName: String, apiKey: String): Bool {
+        if (baseUrl == "") {
+            return false
+        }
+        val endpoint = baseUrl + "/v1/chat/completions"
+        var payload = "{\"messages\":[{\"role\":\"user\",\"content\":\"ok\"}],\"max_tokens\":1}"
+        if (modelName != "") {
+            payload = "{\"model\":\"" + modelName + "\",\"messages\":[{\"role\":\"user\",\"content\":\"ok\"}],\"max_tokens\":1}"
+        }
+        val status = postJsonAuth(endpoint, apiKey, payload)
+        return status == 200
+    }
+
+     warmupOllama(baseUrl: String, modelName: String): Bool {
+        val endpoint = baseUrl + "/api/generate"
+        val payload = "{\"model\":\"" + modelName + "\",\"prompt\":\"\",\"keep_alive\":-1}"
+        val status = postJsonLocal(endpoint, payload)
+        return status == 200
+    }
+
+     warmupProvider(provider: String, baseUrl: String, modelName: String, apiKey: String): Bool {
+        if (provider == "ollama") {
+            return warmupOllama(baseUrl, modelName)
+        }
+        if (provider == "llama.cpp") {
+            return warmupOpenAi(baseUrl, "", "")
+        }
+        if (provider == "lmstudio" || provider == "jan" || provider == "localai" || provider == "vllm") {
+            return warmupOpenAi(baseUrl, modelName, apiKey)
+        }
+        if (provider == "anythingllm") {
+            // AnythingLLM usa servidor/proxy configurável com chave de API
+            return warmupOpenAi(baseUrl, modelName, apiKey)
+        }
+        if (provider == "gpt4all") {
+            // GPT4All só responde via HTTP se o usuário ativar o Local API Server (padrão :4891)
+            return warmupOpenAi(baseUrl, modelName, "")
+        }
+        return false
+    }
+
+    // =========================================================================
+    // 3. DETECÇÃO AUTOMÁTICA DE TODOS OS RUNTIMES
+    // =========================================================================
+     isProviderAvailable(provider: String): Bool {
+        if (provider == "llama.cpp") {
+            return hasInPath("llama-server.exe") || pathExists(".\\llama-server.exe") || httpAlive("http://127.0.0.1:8080/health")
+        }
+        if (provider == "ollama") {
+            return hasInPath("ollama.exe") || httpAlive("http://127.0.0.1:11434/api/tags")
+        }
+        if (provider == "lmstudio") {
+            return hasInPath("lms.exe") || httpAlive("http://127.0.0.1:1234/v1/models")
+        }
+        if (provider == "jan") {
+            return httpAlive("http://127.0.0.1:1337/v1/models")
+        }
+        if (provider == "localai") {
+            return hasInPath("local-ai.exe") || httpAlive("http://127.0.0.1:8080/v1/models")
+        }
+        if (provider == "vllm") {
+            return hasInPath("vllm.exe") || hasInPath("vllm") || httpAlive("http://127.0.0.1:8000/v1/models")
+        }
+        if (provider == "anythingllm") {
+            return httpAlive("http://127.0.0.1:3001/api/ping")
+        }
+        if (provider == "gpt4all") {
+            return httpAlive("http://127.0.0.1:4891/v1/models")
+        }
+        return false
+    }
+
+    // =========================================================================
+    // 4. START + WARM (aponta para o GGUF quando o runtime suporta)
+    // =========================================================================
+     startAndWarm(
+        provider: String,
+        ggufPath: String,
+        modelName: String,
+        apiKey: String,
+        keepWarm: Bool
+    ): String {
+        this.activeProvider = provider
+
+        if (managedHandle != -1L) {
+            managedHandle.kill()
+            managedHandle = -1L
+        }
+
+        if (provider == "llama.cpp") {
+            File modelFile = new File(ggufPath)
+            if (!modelFile.isFile()) {
+                throw new RuntimeException("Arquivo GGUF nao encontrado: " + ggufPath)
+            }
+
+            String modelPath = modelFile.getAbsolutePath()
+            String serverPath = "llama-server.exe"
+            if (!hasInPath(serverPath)) {
+                serverPath = ".\\llama-server.exe"
+                if (!pathExists(serverPath)) {
+                    throw new RuntimeException("llama-server.exe nao encontrado no PATH nem na pasta atual")
+                }
+            }
+
+            this.activeBaseUrl = "http://127.0.0.1:8080"
+            if (!httpAlive(this.activeBaseUrl + "/health")) {
+                managedHandle = process.spawn(
+                    serverPath,
+                    "-m", modelPath,
+                    "--host", "127.0.0.1",
+                    "--port", "8080",
+                    "-c", "2048"
+                )
+                if (managedHandle == -1L) {
+                    throw new RuntimeException("Falha ao iniciar llama-server.exe")
+                }
+            }
+            if (keepWarm) {
+                warmupProvider("llama.cpp", this.activeBaseUrl, "", "")
+            }
+            return this.activeBaseUrl
+        }
+
+        if (provider == "ollama") {
+            this.activeBaseUrl = "http://127.0.0.1:11434"
+            File modelFile = new File(ggufPath)
+            if (!modelFile.isFile()) {
+                throw new RuntimeException("Arquivo GGUF nao encontrado: " + ggufPath)
+            }
+            String modelPath = modelFile.getAbsolutePath()
+            Files.writeString(
+                Paths.get("Modelfile.linguabridge"),
+                "FROM " + modelPath + "\n",
+                StandardCharsets.UTF_8
+            )
+            val createModel = process.run("ollama", "create", modelName, "-f", "Modelfile.linguabridge")
+            if (createModel.exitCode != 0) {
+                throw new RuntimeException("Ollama nao conseguiu criar o modelo: " + createModel.stderr)
+            }
+            if (!httpAlive(this.activeBaseUrl + "/api/tags")) {
+                managedHandle = process.spawn("ollama", "serve")
+            }
+            if (keepWarm) {
+                warmupProvider("ollama", this.activeBaseUrl, modelName, "")
+            }
+            return this.activeBaseUrl
+        }
+
+        if (provider == "lmstudio") {
+            this.activeBaseUrl = "http://127.0.0.1:1234"
+            if (!httpAlive(this.activeBaseUrl + "/v1/models") && hasInPath("lms.exe")) {
+                managedHandle = process.spawn("lms.exe", "server", "start")
+            }
+            if (keepWarm) {
+                warmupProvider("lmstudio", this.activeBaseUrl, modelName, apiKey)
+            }
+            return this.activeBaseUrl
+        }
+
+        if (provider == "jan") {
+            this.activeBaseUrl = "http://127.0.0.1:1337"
+            if (keepWarm) {
+                warmupProvider("jan", this.activeBaseUrl, modelName, apiKey)
+            }
+            return this.activeBaseUrl
+        }
+
+        if (provider == "localai") {
+            this.activeBaseUrl = "http://127.0.0.1:8080"
+            if (keepWarm) {
+                warmupProvider("localai", this.activeBaseUrl, modelName, apiKey)
+            }
+            return this.activeBaseUrl
+        }
+
+        if (provider == "vllm") {
+            this.activeBaseUrl = "http://127.0.0.1:8000"
+            if (keepWarm) {
+                warmupProvider("vllm", this.activeBaseUrl, modelName, apiKey)
+            }
+            return this.activeBaseUrl
+        }
+
+        if (provider == "anythingllm") {
+            this.activeBaseUrl = "http://127.0.0.1:3001"
+            if (keepWarm) {
+                warmupProvider("anythingllm", this.activeBaseUrl, modelName, apiKey)
+            }
+            return this.activeBaseUrl
+        }
+
+        if (provider == "gpt4all") {
+            this.activeBaseUrl = "http://127.0.0.1:4891"
+            if (keepWarm) {
+                warmupProvider("gpt4all", this.activeBaseUrl, modelName, "")
+            }
+            return this.activeBaseUrl
+        }
+
+        return ""
+    }
+
+     stopManaged() {
+        if (managedHandle != -1L) {
+            managedHandle.kill()
+            managedHandle = -1L
+        }
+    }
+
+}
