@@ -48,15 +48,10 @@ public class LocalLlmRuntime {
         return found;
     }
 
-    // 2. APONTAR PARA O MODELO E SUBIR O SERVIDOR
     public startAndWarm(String provider, String ggufPath, Bool keepWarm): String {
         return this.startAndWarm(provider, ggufPath, "linguabridge-qwen", "", keepWarm)
     }
 
-
-    // =========================================================================
-    // 1. HELPERS HTTP / SO (substituem URL, HttpURLConnection, System e Files)
-    // =========================================================================
      httpAlive(url: String): Bool {
         val res = process.run(
             "curl.exe",
@@ -131,9 +126,6 @@ public class LocalLlmRuntime {
         return res.exitCode == 0
     }
 
-    // =========================================================================
-    // 2. WARMUP UNIVERSAL (cobre todos os contratos: OpenAI, Ollama, AnythingLLM)
-    // =========================================================================
      warmupOpenAi(baseUrl: String, modelName: String, apiKey: String): Bool {
         if (baseUrl == "") {
             return false
@@ -175,9 +167,6 @@ public class LocalLlmRuntime {
         return false
     }
 
-    // =========================================================================
-    // 3. DETECÇÃO AUTOMÁTICA DE TODOS OS RUNTIMES
-    // =========================================================================
      isProviderAvailable(provider: String): Bool {
         if (provider == "llama.cpp") {
             return hasInPath("llama-server.exe") || pathExists(".\\llama-server.exe") || httpAlive("http://127.0.0.1:8080/health")
@@ -206,9 +195,6 @@ public class LocalLlmRuntime {
         return false
     }
 
-    // =========================================================================
-    // 4. START + WARM (aponta para o GGUF quando o runtime suporta)
-    // =========================================================================
      startAndWarm(
         provider: String,
         ggufPath: String,
