@@ -14,7 +14,7 @@ class LocalLlmRuntime {
     private static String activeProvider = "";
     private java.lang.Long managedHandle = -1L
 
-     static detectInstalled(): List<String> {
+    static detectInstalled(): List<String> {
         List<String> found = new ArrayList<>();
         String localAppData = process.run("cmd.exe", "/c", "echo %LOCALAPPDATA%").stdout.trim()
 
@@ -48,11 +48,11 @@ class LocalLlmRuntime {
         return found;
     }
 
-     startAndWarm(String provider, String ggufPath, Bool keepWarm): String {
+    startAndWarm(String provider, String ggufPath, Bool keepWarm): String {
         return this.startAndWarm(provider, ggufPath, "linguabridge-qwen", "", keepWarm)
     }
 
-     httpAlive(url: String): Bool {
+    httpAlive(url: String): Bool {
         val res = process.run(
             "curl.exe",
             "-s",
@@ -126,7 +126,7 @@ class LocalLlmRuntime {
         return res.exitCode == 0
     }
 
-     warmupOpenAi(baseUrl: String, modelName: String, apiKey: String): Bool {
+    warmupOpenAi(baseUrl: String, modelName: String, apiKey: String): Bool {
         if (baseUrl == "") {
             return false
         }
@@ -139,14 +139,14 @@ class LocalLlmRuntime {
         return status == 200
     }
 
-     warmupOllama(baseUrl: String, modelName: String): Bool {
+    warmupOllama(baseUrl: String, modelName: String): Bool {
         val endpoint = baseUrl + "/api/generate"
         val payload = "{\"model\":\"" + modelName + "\",\"prompt\":\"\",\"keep_alive\":-1}"
         val status = postJsonLocal(endpoint, payload)
         return status == 200
     }
 
-     warmupProvider(provider: String, baseUrl: String, modelName: String, apiKey: String): Bool {
+    warmupProvider(provider: String, baseUrl: String, modelName: String, apiKey: String): Bool {
         if (provider == "ollama") {
             return warmupOllama(baseUrl, modelName)
         }
