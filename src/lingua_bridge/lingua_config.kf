@@ -102,7 +102,7 @@ class LinguaConfig{
         return res.exitCode == 0
     }
 
-     readKey(key: String): String {
+    readKey(key: String): String {
         // Lê uma chave específica no formato chave=valor do lingua.cfg
         var res = process.run(
             "cmd.exe",
