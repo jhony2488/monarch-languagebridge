@@ -180,9 +180,9 @@ Os IDs de dispositivo dependem do sistema operacional e dos dispositivos instala
 
 ### Estado de implementação das chaves
 
-Na implementação atual de `LinguaConfig`, `provider`, `ggufPath`, `modelName`, `apiKey`, `baseUrl`, `sourceLang`, `targetLang`, `keepWarm` e `environment` são as chaves declaradas para leitura/gravação. As outras opções acima estão presentes no formato de configuração proposto, mas ainda precisam ser adicionadas ao carregamento, persistência, validação e aos módulos consumidores para surtirem efeito. Mesmo para as nove chaves carregadas e gravadas, isso não garante que o runtime ou a interface já consumam o valor.
+`LinguaConfig` declara e carrega/grava todas as chaves mostradas no exemplo. Isso garante que a configuração seja armazenada, mas não que cada módulo de runtime ou a interface já aplique o valor. Em particular, privacidade, roteamento de voz, dispositivos, latência, nível de assistência, legendas, ajuda de resposta, desmame e reforço por sotaque ainda precisam ser conectados aos respectivos consumidores para surtirem efeito.
 
-Até essa integração ser feita, uma chamada a `saveConfig()` pode regravar o arquivo sem as chaves ainda não suportadas. Mantenha uma cópia do arquivo se estiver preenchendo essas opções manualmente.
+`saveConfig()` regrava os valores gerenciados por `LinguaConfig`; comentários explicativos do arquivo podem não ser preservados.
 
 ## Roteamento de inferência
 
