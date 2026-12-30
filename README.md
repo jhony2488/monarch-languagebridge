@@ -14,8 +14,9 @@ O **Monarch LinguaBridge** é a especificação funcional e técnica do subsiste
 ## Documentação
 
 - [Especificação completa do Monarch LinguaBridge](./docs/Monarch-LinguaBridge.md)
+- [Arquivo de configuração atual](./configs/lingua.cfg)
 
-A documentação cobre arquitetura, módulos, níveis de assistência, configuração, máquina de estados, roteamento de áudio, contratos de eventos, streaming, sotaques, custo e privacidade.
+A especificação documenta as chaves do `lingua.cfg`, seus valores esperados e quais ainda não estão conectadas à implementação, além de cobrir arquitetura, níveis de assistência, roteamento de áudio, eventos, streaming, sotaques, custos e privacidade.
 
 ## Componentes principais
 

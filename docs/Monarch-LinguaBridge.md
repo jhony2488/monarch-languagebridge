@@ -109,45 +109,80 @@ src/lingua_bridge/
 
 ## Configuração
 
-Exemplo de parâmetros declarativos:
+O arquivo `configs/lingua.cfg` usa uma chave por linha no formato `nome=valor`. O exemplo atual é:
 
-```text
-enabled = true
-assistance_level = LEVEL_2_GUIDED_ANCHORS
-caption_mode = BILINGUAL_COMPACT
-response_aid_mode = TELEPROMPTER_HINTS
-auto_weaning_enabled = true
-call_privacy_mode = LOCAL_ONLY
+```ini
+provider=llama.cpp
+ggufPath=./models/Qwen2.5-3B-Instruct-Q4_K_M.gguf
+modelName=linguabridge-qwen
+apiKey=
+baseUrl=http://127.0.0.1:8080
+sourceLang=auto
+targetLang=pt-BR
+keepWarm=true
+environment=development
 
-translation_routing = CACHE_FIRST_LOCAL_TIERED
-stream_interim_captions = true
-vad_silence_ms = 400
-accent_assist_boost = true
-
-voice_bridge_mode = DISABLED
-physical_mic_id = <dispositivo-fisico>
-virtual_mic_out_id = <microfone-virtual>
-virtual_speaker_in_id = <alto-falante-virtual>
-physical_headset_id = <fone-fisico>
+callPrivacyMode=LOCAL_ONLY
+voiceBridgeMode=DISABLED
+physicalMicId=
+virtualMicOutId=
+virtualSpeakerInId=
+physicalHeadsetId=
+vadSilenceMs=400
+ttlMs=2800
+streamInterimCaptions=true
+assistanceLevel=LEVEL_2_GUIDED_ANCHORS
+captionMode=BILINGUAL_COMPACT
+responseAidMode=TELEPROMPTER_HINTS
+autoWeaningEnabled=true
+accentAssistBoost=true
 ```
 
-### Modos de legenda
+### Provider e modelo
 
-- `EN_WITH_PT_TRANSLATION`;
-- `BILINGUAL_COMPACT`;
-- `EN_ONLY_WITH_GLOSSARY`;
-- `ON_DEMAND_ONLY`.
+| Chave | Finalidade | Valores e observações |
+|---|---|---|
+| `provider` | Runtime que fornece inferência. | O código do runtime atualmente contém tratamento para `llama.cpp` e `gpt4all`; outros providers exigem implementação antes de serem usados. |
+| `ggufPath` | Caminho para o arquivo GGUF usado por providers compatíveis. | Exemplo: `./models/Qwen2.5-3B-Instruct-Q4_K_M.gguf`. |
+| `modelName` | Nome ou identificador do modelo no runtime/API. | Exemplo: `linguabridge-qwen`. |
+| `apiKey` | Credencial para providers que exigem autenticação. | Vazio para serviços locais sem autenticação. Trate como segredo e não o inclua em commits. |
+| `baseUrl` | URL base do servidor de inferência. | Exemplo local: `http://127.0.0.1:8080`. |
+| `keepWarm` | Indica se o modelo deve ser mantido carregado/aquecido quando o provider oferecer esse recurso. | Booleano: `true` ou `false`. |
+| `environment` | Rótulo de ambiente/perfil da configuração. | Exemplo: `development`. No código atual, é armazenado como texto; não define sozinho o comportamento do provider. |
 
-### Modos de apoio à resposta
+### Idiomas e assistência
 
-- `TELEPROMPTER_HINTS`;
-- `TEXT_DRAFT_ONLY`;
-- `AUDIO_GUIDE_OPTIONAL`.
+| Chave | Finalidade | Valores e observações |
+|---|---|---|
+| `sourceLang` | Idioma de origem para reconhecimento/tradução. | Exemplo: `auto` para detecção automática ou uma locale como `pt-BR`/`en-US`. |
+| `targetLang` | Idioma de destino. | Exemplo: `pt-BR`. |
+| `assistanceLevel` | Nível de suporte e desmame. | `LEVEL_1_ACTIVE`, `LEVEL_2_GUIDED_ANCHORS`, `LEVEL_3_ON_DEMAND` ou `LEVEL_4_AUTONOMOUS`. |
+| `captionMode` | Apresentação das legendas. | `EN_WITH_PT_TRANSLATION`, `BILINGUAL_COMPACT`, `EN_ONLY_WITH_GLOSSARY` ou `ON_DEMAND_ONLY`. |
+| `responseAidMode` | Formato de ajuda para formular respostas. | `TELEPROMPTER_HINTS`, `TEXT_DRAFT_ONLY` ou `AUDIO_GUIDE_OPTIONAL`. |
+| `autoWeaningEnabled` | Permite sugerir a redução gradual do apoio conforme a autonomia. | Booleano: `true` ou `false`. |
+| `accentAssistBoost` | Permite elevar o apoio visual quando sotaque, ruído ou baixa confiança dificultarem a transcrição. | Booleano: `true` ou `false`. |
+| `streamInterimCaptions` | Permite exibir legendas parciais antes da transcrição final. | Booleano: `true` ou `false`. |
 
-### Modos de privacidade
+### Privacidade, áudio e latência
 
-- `LOCAL_ONLY`: transcrição e inferência estritamente locais;
-- `HYBRID_WITH_CONSENT`: permite fallback externo mediante consentimento.
+| Chave | Finalidade | Valores e observações |
+|---|---|---|
+| `callPrivacyMode` | Define onde a inferência de call pode ocorrer. | `LOCAL_ONLY` mantém o processamento local; `HYBRID_WITH_CONSENT` permite fallback externo com consentimento. |
+| `voiceBridgeMode` | Ativa o roteamento/dublagem de voz. | `DISABLED`, `OUTBOUND_ONLY`, `INBOUND_ONLY` ou `BIDIRECTIONAL_FULL`. Deixe `DISABLED` até configurar e testar os dispositivos. |
+| `physicalMicId` | Identificador do microfone físico de captura. | Preencher com o ID fornecido pelo sistema/módulo de áudio. |
+| `virtualMicOutId` | Identificador do microfone virtual que envia a voz traduzida à call. | Necessário para o uplink de voz. |
+| `virtualSpeakerInId` | Identificador do alto-falante virtual que recebe o áudio da call para processamento. | Necessário para o downlink de voz. |
+| `physicalHeadsetId` | Identificador do fone físico de reprodução. | Usado como destino do áudio traduzido no downlink. |
+| `vadSilenceMs` | Duração de silêncio que o VAD espera para fechar um trecho de fala. | Exemplo: `400` ms; aumente se pausas mais longas estiverem cortando frases. |
+| `ttlMs` | Tempo máximo para considerar um trecho traduzido atual e reproduzível. | Exemplo: `2800` ms. Trechos que excederem o TTL devem ser descartados, não reproduzidos fora de contexto. |
+
+Os IDs de dispositivo dependem do sistema operacional e dos dispositivos instalados; deixe-os vazios até a enumeração/seleção de áudio estar implementada. O modo de voz não deve ser ativado sem verificar o roteamento, o uso de fones e o bypass de emergência.
+
+### Estado de implementação das chaves
+
+Na implementação atual de `LinguaConfig`, `provider`, `ggufPath`, `modelName`, `apiKey`, `baseUrl`, `sourceLang`, `targetLang`, `keepWarm` e `environment` são as chaves declaradas para leitura/gravação. As outras opções acima estão presentes no formato de configuração proposto, mas ainda precisam ser adicionadas ao carregamento, persistência, validação e aos módulos consumidores para surtirem efeito. Mesmo para as nove chaves carregadas e gravadas, isso não garante que o runtime ou a interface já consumam o valor.
+
+Até essa integração ser feita, uma chamada a `saveConfig()` pode regravar o arquivo sem as chaves ainda não suportadas. Mantenha uma cópia do arquivo se estiver preenchendo essas opções manualmente.
 
 ## Roteamento de inferência
 
