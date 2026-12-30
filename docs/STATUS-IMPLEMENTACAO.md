@@ -62,7 +62,16 @@ Este checklist acompanha o progresso do código em relação à visão funcional
 - [ ] Implementar memória local de call, glossário e recuperação de termos.
 - [ ] Aplicar `callPrivacyMode` ao roteamento de inferência.
 - [ ] Implementar seleção e captura de dispositivos de áudio.
-- [ ] Implementar TTS, ponte de voz, barge-in, TTL de reprodução e bypass seguro.
+- [x] Declarar a configuração do TTS separada do provider de LLM, mantendo clonagem desativada por padrão.
+- [x] Fazer `setup_models.kf` baixar o checkpoint Qwen3-TTS e seu tokenizer para uma pasta dedicada com revisão fixada.
+- [ ] Prototipar Qwen3-TTS-12Hz-0.6B-Base para clonagem cross-lingual em português/inglês com referência curta.
+- [ ] Verificar licenças de pesos, tokenizer e dependências Qwen3-TTS para o uso e distribuição pretendidos.
+- [ ] Medir similaridade de timbre, consistência entre chunks, prosódia, sotaque e latência no hardware-alvo.
+- [ ] Confirmar que o caminho de voice cloning funciona em streaming; a latência divulgada pelo modelo não é garantia end-to-end.
+- [ ] Implementar cadastro consentido, armazenamento local e exclusão das amostras/perfil de voz.
+- [ ] Sintetizar o texto traduzido em `targetLang` com o perfil de voz autorizado.
+- [ ] Integrar TTS ao microfone virtual com barge-in, TTL de reprodução e bypass seguro.
+- [ ] Adicionar uma voz sintética padrão como fallback e permitir desativar clonagem.
 - [ ] Adicionar testes de integração para os fluxos de produto.
 
 ## Testes e validação

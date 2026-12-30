@@ -248,6 +248,61 @@ Exemplo de metadados finais:
 
 ## Voice interpreter
 
+### Fala traduzida com voz do usuário (planejada)
+
+O fluxo desejado para o **uplink** é permitir que o usuário fale normalmente e que a call receba a tradução no idioma selecionado, sintetizada com características da voz de referência autorizada pelo próprio usuário:
+
+```text
+Microfone físico
+  -> STT no idioma de origem
+  -> tradução para targetLang
+  -> TTS cross-lingual condicionado por referências de voz
+  -> microfone virtual
+  -> participantes da call
+```
+
+#### Modelo candidato
+
+Para o protótipo em português/inglês, o candidato recomendado passa a ser **Qwen3-TTS-12Hz-0.6B-Base**. A família Qwen3-TTS documenta clonagem rápida com referência de 3 segundos, suporte a português e inglês, preservação de informação acústica e geração streaming. A equipe publica latência de síntese de até 97 ms; esse número é uma medição do modelo em condições específicas, não uma garantia da latência total do LinguaBridge.
+
+- [Repositório oficial Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS): tabela de modelos, streaming e instruções.
+- [Model card Qwen3-TTS-12Hz-0.6B-Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base): clonagem por referência curta e idiomas suportados.
+- O repositório declara licença **Apache-2.0**. Antes de distribuir, verificar também os termos específicos dos pesos, tokenizer e dependências.
+
+O candidato atende melhor ao perfil pedido: clonagem rápida, geração streaming e recursos de controle de características vocais na família do modelo. Ainda assim, isso não garante que o modo Base preserve perfeitamente o timbre, a emoção ou o sotaque ao falar outro idioma. A decisão final depende de avaliação auditiva em hardware-alvo.
+
+O modo Base usa uma referência de áudio e sua transcrição (`ref_text`) para criar o prompt de voz. Reutilizar o prompt/condicionamento do mesmo perfil entre chunks da sessão ajuda a evitar mudanças de timbre entre pedaços. O fluxo precisa manter sequência, idioma e ordem dos chunks, aplicar buffer/jitter controlado e descartar saída atrasada. Streaming do TTS não significa sincronização temporal perfeita com a fala original; a tradução pode mudar a duração e o ritmo da frase. O objetivo aqui é manter a identidade vocal consistente, não reproduzir cada inflexão ou a duração exata da fala de entrada.
+
+O modelo de linguagem usado para entender ou traduzir texto e o modelo TTS são componentes diferentes: `provider`/`modelName` configuram o runtime de LLM; não devem ser reutilizados como configuração do sintetizador de voz.
+
+Como alternativa para comparar qualidade e operação streaming, avaliar **Fun-CosyVoice 3.0**. A documentação oficial informa similaridade de speaker, prosódia natural, clonagem cross-lingual e streaming texto-entrada/áudio-saída, mas não lista português entre seus nove idiomas; por isso, Qwen3-TTS é o candidato mais adequado ao par português/inglês.
+
+- [Repositório oficial CosyVoice](https://github.com/FunAudioLLM/CosyVoice)
+
+#### Referências de voz e privacidade
+
+- Usar apenas gravações da própria pessoa ou de alguém que tenha dado autorização explícita para criar e usar a voz sintética.
+- Começar com poucas amostras curtas, limpas e com fala natural; evitar música, outras vozes, eco e dados privados no conteúdo gravado. Mais amostras podem ajudar a consistência, mas não garantem qualidade.
+- Armazenar referências e embeddings de voz localmente por padrão, fora do repositório; oferecer exclusão do perfil e das amostras.
+- Não habilitar clonagem nem enviar referências a serviços externos por padrão. Qualquer processamento remoto exige consentimento explícito e indicação do destino dos dados.
+- Manter uma voz sintética padrão como alternativa e um controle para interromper a reprodução/voltar ao áudio original.
+- Tratar voz clonada como saída gerada por IA; não usá-la para se passar pela pessoa sem sua autorização.
+
+#### Configuração proposta (ainda não implementada)
+
+O TTS deve ter configuração própria, separada do provider de LLM. Exemplo conceitual:
+
+```ini
+ttsProvider=qwen3-tts-12hz-0.6b-base
+voiceProfileMode=REFERENCE_AUDIO
+voiceReferencePath=<caminho-local-para-amostras-autorizadas>
+voiceReferenceTextPath=<caminho-local-para-transcricao-da-amostra>
+voiceCloningEnabled=false
+ttsStreamingEnabled=true
+```
+
+Para o candidato escolhido, `ttsProvider` identifica `qwen3-tts` e `ttsModel` identifica `Qwen/Qwen3-TTS-12Hz-0.6B-Base`. Essas chaves já são declaradas por `LinguaConfig` e incluídas nos scripts de configuração; isso ainda não integra o modelo ao fluxo de inferência. `voiceCloningEnabled` permanece `false` por padrão. `targetLang` deve definir o idioma de síntese; o perfil de voz de referência deve ser aplicado ao texto já traduzido. Só habilitar a ponte após validar similaridade de voz, prosódia, latência de ponta a ponta, consentimento e encaminhamento para o microfone virtual.
+
 ### Roteamento bidirecional
 
 ```text
