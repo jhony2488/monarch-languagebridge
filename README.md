@@ -23,6 +23,18 @@ A especificação documenta as chaves do `lingua.cfg`, seus valores esperados e 
 
 > **Voz traduzida é planejada, não implementada.** Para um protótipo português/inglês, a especificação recomenda avaliar **Qwen3-TTS-12Hz-0.6B-Base**: clonagem de voz a partir de referência curta, suporte a português/inglês e geração streaming. A latência publicada é do modelo, não uma garantia do fluxo completo. Consulte os critérios e ressalvas na [especificação](./docs/Monarch-LinguaBridge.md#fala-traduzida-com-voz-do-usuário-planejada).
 
+## Preparar configuração e modelos
+
+Execute o script a partir da raiz do repositório:
+
+```bash
+kof run scripts/setup_all.kf "development"
+```
+
+O argumento `development` é passado ao gerador de configuração e gravado como `environment=development` em `configs/lingua.cfg`. Atualmente, ele é apenas informativo: não ativa configurações ou comportamentos diferentes no runtime.
+
+O script gera novamente `configs/lingua.cfg` e inicia o download dos modelos. **Ele sobrescreve a configuração existente**, portanto faça uma cópia antes de executar se quiser preservar suas alterações. Os downloads exigem conexão com a internet e podem levar tempo devido ao tamanho dos modelos.
+
 ## Componentes principais
 
 ```text
@@ -40,11 +52,11 @@ src/lingua_bridge/
 
 | Nível | Uso |
 |---|---|
+| 0 | Intérprete de emergência bidirecional |
 | 1 | Suporte ativo contínuo |
 | 2 | Apoio seletivo e palavras-âncora |
 | 3 | Assistência somente sob demanda |
 | 4 | Observação discreta e resumo pós-call |
-| 0 | Intérprete de emergência bidirecional |
 
 ## Princípios
 
