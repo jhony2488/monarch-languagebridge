@@ -1,0 +1,10 @@
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.Paths
+import java.nio.file.StandardCopyOption
+
+setup_config_file() {
+    var path = Path("configs/lingua.cfg")
+    path.parent().createDirectories()
+    path.writeText("provider=llama.cpp\nggufPath=./models/Qwen2.5-3B-Instruct-Q4_K_M.gguf \nmodelName=linguabridge-qwen\napiKey=\nbaseUrl=http://127.0.0.1:8080\nsourceLang=auto\ntargetLang=pt-BR\nkeepWarm=true")
+}

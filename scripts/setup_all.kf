@@ -1,0 +1,5 @@
+
+main(args: String[]) {
+    setup_config_file()
+    setup_models()
+}
