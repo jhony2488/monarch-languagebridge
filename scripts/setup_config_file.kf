@@ -1,6 +1,41 @@
-
-setup_config_file() {
+setup_config_file(environment: String) {
     var path = Path("configs/lingua.cfg")
+
     path.parent().createDirectories()
-    path.writeText("provider=llama.cpp\nggufPath=./models/Qwen2.5-3B-Instruct-Q4_K_M.gguf \nmodelName=linguabridge-qwen\napiKey=\nbaseUrl=http://127.0.0.1:8080\nsourceLang=auto\ntargetLang=pt-BR\nkeepWarm=true")
+    path.writeText(
+        "# Opcoes implementadas no runtime: llama.cpp, gpt4all\n" +
+        "provider=llama.cpp\n" +
+        "ggufPath=./models/Qwen2.5-3B-Instruct-Q4_K_M.gguf\n" +
+        "modelName=linguabridge-qwen\n" +
+        "apiKey=\n" +
+        "baseUrl=http://127.0.0.1:8080\n" +
+        "# sourceLang aceita auto; ambos aceitam locale, por exemplo en-US ou pt-BR\n" +
+        "sourceLang=auto\n" +
+        "targetLang=pt-BR\n" +
+        "# Opcoes: true, false\n" +
+        "keepWarm=true\n" +
+        "environment=" + environment + "\n\n" +
+        "# Opcoes: LOCAL_ONLY, HYBRID_WITH_CONSENT\n" +
+        "callPrivacyMode=LOCAL_ONLY\n" +
+        "# Opcoes: DISABLED, OUTBOUND_ONLY, INBOUND_ONLY, BIDIRECTIONAL_FULL\n" +
+        "voiceBridgeMode=DISABLED\n" +
+        "physicalMicId=\n" +
+        "virtualMicOutId=\n" +
+        "virtualSpeakerInId=\n" +
+        "physicalHeadsetId=\n" +
+        "vadSilenceMs=400\n" +
+        "ttlMs=2800\n" +
+        "# Opcoes: true, false\n" +
+        "streamInterimCaptions=true\n" +
+        "# Opcoes: LEVEL_1_ACTIVE, LEVEL_2_GUIDED_ANCHORS, LEVEL_3_ON_DEMAND, LEVEL_4_AUTONOMOUS\n" +
+        "assistanceLevel=LEVEL_2_GUIDED_ANCHORS\n" +
+        "# Opcoes: EN_WITH_PT_TRANSLATION, BILINGUAL_COMPACT, EN_ONLY_WITH_GLOSSARY, ON_DEMAND_ONLY\n" +
+        "captionMode=BILINGUAL_COMPACT\n" +
+        "# Opcoes: TELEPROMPTER_HINTS, TEXT_DRAFT_ONLY, AUDIO_GUIDE_OPTIONAL\n" +
+        "responseAidMode=TELEPROMPTER_HINTS\n" +
+        "# Opcoes: true, false\n" +
+        "autoWeaningEnabled=true\n" +
+        "# Opcoes: true, false\n" +
+        "accentAssistBoost=true\n"
+    )
 }
