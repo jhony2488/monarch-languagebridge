@@ -1,0 +1,313 @@
+package lingua_bridge
+
+import kof.process
+import java.lang.System
+import java.nio.file.Paths
+
+class LinguaConfig{
+    String configFile = ".\\configs\\lingua.cfg"
+
+    private String cfgProvider   = "llama.cpp"
+    private String cfgGgufPath   = ".\\models\\Qwen2.5-3B-Instruct-Q4_K_M.gguf"
+    private String cfgModelName  = "linguabridge-qwen"
+    private String cfgApiKey     = ""
+    private String cfgBaseUrl    = ""
+    private String cfgSourceLang = "auto"
+    private String cfgTargetLang = "pt-BR"
+    private String cfgEnvironment = ""
+    private String cfgCallPrivacyMode = "LOCAL_ONLY"
+    private String cfgVoiceBridgeMode = "DISABLED"
+    private String cfgPhysicalMicId = ""
+    private String cfgVirtualMicOutId = ""
+    private String cfgVirtualSpeakerInId = ""
+    private String cfgPhysicalHeadsetId = ""
+    private String cfgAssistanceLevel = "LEVEL_2_GUIDED_ANCHORS"
+    private String cfgCaptionMode = "BILINGUAL_COMPACT"
+    private String cfgResponseAidMode = "TELEPROMPTER_HINTS"
+    private String cfgTtsProvider = "qwen3-tts"
+    private String cfgTtsModel = "Qwen/Qwen3-TTS-12Hz-0.6B-Base"
+    private String cfgTtsModelPath = ".\\models\\Qwen3-TTS-12Hz-0.6B-Base"
+    private String cfgVoiceReferencePath = ""
+    private String cfgVoiceReferenceTextPath = ""
+    String os = System.getProperty("os.name").toLowerCase()
+    String home = System.getProperty("user.home")
+    String configDir
+    Bool cfgKeepWarm   = true
+    Bool cfgStreamInterimCaptions = true
+    Bool cfgAutoWeaningEnabled = true
+    Bool cfgAccentAssistBoost = true
+    Int cfgVadSilenceMs = 400
+    Int cfgTtlMs = 2800
+    private Bool cfgTtsStreamingEnabled = true
+    private Bool cfgVoiceCloningEnabled = false
+
+    public constructor(String titular, Double saldo) {
+        if (os.contains("win")) {
+            configDir = System.getenv("APPDATA") + "\\Monarch\\LinguaBridge"
+        } else if (os.contains("mac")) {
+            configDir = home + "/Library/Application Support/Monarch/LinguaBridge"
+        } else {
+            configDir = home + "/.config/monarch/lingua-bridge"
+        }
+
+        String configPath = Paths.get(configDir, "lingua.cfg").toString()
+    }
+
+    configExists(): Bool {
+        val path = Path(this.configFile)
+        path.parent().createDirectories()
+
+        val config = File(this.configFile)
+        if (!config.exists()) {
+            return config.writeText("provider=llama.cpp\n")
+        }
+
+        return true
+    }
+
+    saveConfig(): Bool {
+        var cmd =
+            "(echo provider=" + cfgProvider +
+            "& echo ggufPath=" + cfgGgufPath +
+            "& echo modelName=" + cfgModelName +
+            "& echo apiKey=" + cfgApiKey +
+            "& echo baseUrl=" + cfgBaseUrl +
+            "& echo sourceLang=" + cfgSourceLang +
+            "& echo targetLang=" + cfgTargetLang +
+            "& echo keepWarm=" + cfgKeepWarm +
+            "& echo environment=" + cfgEnvironment +
+            "& echo callPrivacyMode=" + cfgCallPrivacyMode +
+            "& echo voiceBridgeMode=" + cfgVoiceBridgeMode +
+            "& echo physicalMicId=" + cfgPhysicalMicId +
+            "& echo virtualMicOutId=" + cfgVirtualMicOutId +
+            "& echo virtualSpeakerInId=" + cfgVirtualSpeakerInId +
+            "& echo physicalHeadsetId=" + cfgPhysicalHeadsetId +
+            "& echo vadSilenceMs=" + cfgVadSilenceMs +
+            "& echo ttlMs=" + cfgTtlMs +
+            "& echo streamInterimCaptions=" + cfgStreamInterimCaptions +
+            "& echo assistanceLevel=" + cfgAssistanceLevel +
+            "& echo captionMode=" + cfgCaptionMode +
+            "& echo responseAidMode=" + cfgResponseAidMode +
+            "& echo autoWeaningEnabled=" + cfgAutoWeaningEnabled +
+            "& echo accentAssistBoost=" + cfgAccentAssistBoost +
+            "& echo ttsProvider=" + cfgTtsProvider +
+            "& echo ttsModel=" + cfgTtsModel +
+            "& echo ttsModelPath=" + cfgTtsModelPath +
+            "& echo ttsStreamingEnabled=" + cfgTtsStreamingEnabled +
+            "& echo voiceCloningEnabled=" + cfgVoiceCloningEnabled +
+            "& echo voiceReferencePath=" + cfgVoiceReferencePath +
+            "& echo voiceReferenceTextPath=" + cfgVoiceReferenceTextPath +
+            ") > \"" + configFile + "\""
+        var res = process.run("cmd.exe", "/c", cmd)
+        return res.exitCode == 0
+    }
+
+     readKey(key: String): String {
+        // Lê uma chave específica no formato chave=valor do lingua.cfg
+        var res = process.run(
+            "cmd.exe",
+            "/c",
+            "for /f \"tokens=1,* delims==\" %a in ('findstr /b /c:\"" + key + "=\" \"" + configFile + "\"') do @echo %b"
+        )
+        if (res.exitCode != 0) {
+            return ""
+        }
+        return res.stdout.trim()
+    }
+
+    loadConfig(): Bool {
+        if (!configExists()) {
+            return saveConfig()
+        }
+
+        val p = readKey("provider")
+        val g = readKey("ggufPath")
+        val m = readKey("modelName")
+        val k = readKey("apiKey")
+        val u = readKey("baseUrl")
+        val s = readKey("sourceLang")
+        val t = readKey("targetLang")
+        val w = readKey("keepWarm")
+        val e = readKey("environment")
+        val privacy = readKey("callPrivacyMode")
+        val voice = readKey("voiceBridgeMode")
+        val physicalMic = readKey("physicalMicId")
+        val virtualMicOut = readKey("virtualMicOutId")
+        val virtualSpeakerIn = readKey("virtualSpeakerInId")
+        val physicalHeadset = readKey("physicalHeadsetId")
+        val vadSilence = readKey("vadSilenceMs").trim()
+        val ttl = readKey("ttlMs").trim()
+        val interimCaptions = readKey("streamInterimCaptions")
+        val assistance = readKey("assistanceLevel")
+        val caption = readKey("captionMode")
+        val responseAid = readKey("responseAidMode")
+        val autoWeaning = readKey("autoWeaningEnabled")
+        val accentBoost = readKey("accentAssistBoost")
+        val ttsProvider = readKey("ttsProvider")
+        val ttsModel = readKey("ttsModel")
+        val ttsModelPath = readKey("ttsModelPath")
+        val ttsStreaming = readKey("ttsStreamingEnabled")
+        val voiceCloning = readKey("voiceCloningEnabled")
+        val voiceReferencePath = readKey("voiceReferencePath")
+        val voiceReferenceTextPath = readKey("voiceReferenceTextPath")
+
+        if (p != "") cfgProvider = p 
+        if (g != "") cfgGgufPath = g 
+        if (m != "") cfgModelName = m 
+        if (k != "") cfgApiKey = k 
+        if (u != "") cfgBaseUrl = u 
+        if (s != "") cfgSourceLang = s 
+        if (t != "") cfgTargetLang = t 
+        if (e != "") cfgEnvironment = e
+        if (w == "true") cfgKeepWarm = true 
+        if (w == "false") cfgKeepWarm = false
+        if (privacy != "") cfgCallPrivacyMode = privacy
+        if (voice != "") cfgVoiceBridgeMode = voice
+        if (physicalMic != "") cfgPhysicalMicId = physicalMic
+        if (virtualMicOut != "") cfgVirtualMicOutId = virtualMicOut
+        if (virtualSpeakerIn != "") cfgVirtualSpeakerInId = virtualSpeakerIn
+        if (physicalHeadset != "") cfgPhysicalHeadsetId = physicalHeadset
+        if (vadSilence != "") cfgVadSilenceMs = Integer.parseInt(vadSilence)
+        if (ttl != "") cfgTtlMs = Integer.parseInt(ttl)
+        if (interimCaptions == "true") cfgStreamInterimCaptions = true
+        if (interimCaptions == "false") cfgStreamInterimCaptions = false
+        if (assistance != "") cfgAssistanceLevel = assistance
+        if (caption != "") cfgCaptionMode = caption
+        if (responseAid != "") cfgResponseAidMode = responseAid
+        if (autoWeaning == "true") cfgAutoWeaningEnabled = true
+        if (autoWeaning == "false") cfgAutoWeaningEnabled = false
+        if (accentBoost == "true") cfgAccentAssistBoost = true
+        if (accentBoost == "false") cfgAccentAssistBoost = false
+        if (ttsProvider != "") cfgTtsProvider = ttsProvider
+        if (ttsModel != "") cfgTtsModel = ttsModel
+        if (ttsModelPath != "") cfgTtsModelPath = ttsModelPath
+        if (ttsStreaming == "true") cfgTtsStreamingEnabled = true
+        if (ttsStreaming == "false") cfgTtsStreamingEnabled = false
+        if (voiceCloning == "true") cfgVoiceCloningEnabled = true
+        if (voiceCloning == "false") cfgVoiceCloningEnabled = false
+        if (voiceReferencePath != "") cfgVoiceReferencePath = voiceReferencePath
+        if (voiceReferenceTextPath != "") cfgVoiceReferenceTextPath = voiceReferenceTextPath
+
+        return true
+    }
+
+    setProvider(provider: String) {
+        cfgProvider = provider
+        saveConfig()
+    }
+
+    setModel(ggufPath: String, modelName: String) {
+        cfgGgufPath = ggufPath
+        cfgModelName = modelName
+        saveConfig()
+    }
+
+    setLanguages(sourceLang: String, targetLang: String) {
+        cfgSourceLang = sourceLang
+        cfgTargetLang = targetLang
+        saveConfig()
+    }
+
+    setApiKey(apiKey: String) {
+        cfgApiKey = apiKey
+        saveConfig()
+    }
+    
+    setEnvironment(environment: String) {
+        cfgEnvironment = environment
+        saveConfig()
+    }
+
+    setCallPrivacyMode(mode: String) {
+        cfgCallPrivacyMode = mode
+        saveConfig()
+    }
+
+    setVoiceBridgeMode(mode: String) {
+        cfgVoiceBridgeMode = mode
+        saveConfig()
+    }
+
+    setPhysicalMicId(deviceId: String) {
+        cfgPhysicalMicId = deviceId
+        saveConfig()
+    }
+
+    setVirtualMicOutId(deviceId: String) {
+        cfgVirtualMicOutId = deviceId
+        saveConfig()
+    }
+
+    setVirtualSpeakerInId(deviceId: String) {
+        cfgVirtualSpeakerInId = deviceId
+        saveConfig()
+    }
+
+    setPhysicalHeadsetId(deviceId: String) {
+        cfgPhysicalHeadsetId = deviceId
+        saveConfig()
+    }
+
+    setVadSilenceMs(milliseconds: Int) {
+        cfgVadSilenceMs = milliseconds
+        saveConfig()
+    }
+
+    setTtlMs(milliseconds: Int) {
+        cfgTtlMs = milliseconds
+        saveConfig()
+    }
+
+    setStreamInterimCaptions(enabled: Bool) {
+        cfgStreamInterimCaptions = enabled
+        saveConfig()
+    }
+
+    setAssistanceLevel(level: String) {
+        cfgAssistanceLevel = level
+        saveConfig()
+    }
+
+    setCaptionMode(mode: String) {
+        cfgCaptionMode = mode
+        saveConfig()
+    }
+
+    setResponseAidMode(mode: String) {
+        cfgResponseAidMode = mode
+        saveConfig()
+    }
+
+    setAutoWeaningEnabled(enabled: Bool) {
+        cfgAutoWeaningEnabled = enabled
+        saveConfig()
+    }
+
+    setAccentAssistBoost(enabled: Bool) {
+        cfgAccentAssistBoost = enabled
+        saveConfig()
+    }
+
+    setTtsModel(provider: String, model: String, modelPath: String) {
+        cfgTtsProvider = provider
+        cfgTtsModel = model
+        cfgTtsModelPath = modelPath
+        saveConfig()
+    }
+
+    setTtsStreamingEnabled(enabled: Bool) {
+        cfgTtsStreamingEnabled = enabled
+        saveConfig()
+    }
+
+    setVoiceCloningEnabled(enabled: Bool) {
+        cfgVoiceCloningEnabled = enabled
+        saveConfig()
+    }
+
+    setVoiceReference(path: String, transcriptPath: String) {
+        cfgVoiceReferencePath = path
+        cfgVoiceReferenceTextPath = transcriptPath
+        saveConfig()
+    }
+}
