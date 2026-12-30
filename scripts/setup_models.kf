@@ -1,4 +1,5 @@
 import java.net.URL
+import java.net.URLConnection
 import java.io.InputStream
 import java.nio.file.Files
 import java.nio.file.Path
@@ -16,7 +17,12 @@ setup_models() {
     }
 
     Path target = Paths.get("./models/Qwen2.5-3B-Instruct-Q4_K_M.gguf")
+    Path targetEmbedding = Paths.get("./models/multilingual-e5-small/multilingual-e5-small-q8_0.gguf")
+    Path targetModelTTS = Paths.get("./models/Qwen3-TTS-12Hz-0.6B-Base")
     Path temp = Paths.get("./models/Qwen2.5-3B-Instruct-Q4_K_M.gguf.part")
+
+    if(!Files.exists(targetModelTTS) || Files.size(targetModelTTS) != 1829344272L) downloadQwenTtsModel()
+    if(!Files.exists(targetEmbedding) || Files.size(targetEmbedding) != 131624960L) downloadEmbeddingModel()
 
     if (Files.exists(target) && Files.size(target) > 1000000000L) {
         println("Modelo ja presente: " + target)
@@ -34,4 +40,96 @@ setup_models() {
 
     Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING)
     println("Modelo pronto em: " + target)
+}
+
+downloadQwenTtsModel() {
+    downloadQwenTtsArtifact("config.json", 4494L)
+    downloadQwenTtsArtifact("generation_config.json", 245L)
+    downloadQwenTtsArtifact("merges.txt", 1671839L)
+    downloadQwenTtsArtifact("model.safetensors", 1829344272L)
+    downloadQwenTtsArtifact("preprocessor_config.json", 127L)
+    downloadQwenTtsArtifact("tokenizer_config.json", 7344L)
+    downloadQwenTtsArtifact("vocab.json", 2776833L)
+    downloadQwenTtsArtifact("speech_tokenizer/config.json", 2336L)
+    downloadQwenTtsArtifact("speech_tokenizer/configuration.json", 76L)
+    downloadQwenTtsArtifact("speech_tokenizer/model.safetensors", 682293092L)
+    downloadQwenTtsArtifact("speech_tokenizer/preprocessor_config.json", 234L)
+
+    println("Modelo Qwen3-TTS pronto em: ./models/Qwen3-TTS-12Hz-0.6B-Base")
+}
+
+downloadEmbeddingModel() {
+    String revision = "178420da727e544c2689e89b6648b205ad176eda"
+    String relativePath = "multilingual-e5-small-q8_0.gguf"
+    Long expectedSize = 131624960L
+    Path modelDir = Paths.get("./models/multilingual-e5-small")
+    Files.createDirectories(modelDir)
+
+    Path target = modelDir.resolve(relativePath)
+    Path temp = Paths.get(target.toString() + ".part")
+    String urlStr =
+        "https://huggingface.co/cstr/multilingual-e5-small-GGUF/resolve/" +
+        revision + "/" + relativePath
+
+    println("Baixando modelo de embeddings Q8_0...")
+    URL url = new URL(urlStr)
+    URLConnection connection = url.openConnection()
+    connection.setConnectTimeout(30000)
+    connection.setReadTimeout(60000)
+
+    InputStream input = connection.getInputStream()
+    try {
+        Files.copy(input, temp, StandardCopyOption.REPLACE_EXISTING)
+    } finally {
+        input.close()
+    }
+
+    if (Files.size(temp) != expectedSize) {
+        Files.deleteIfExists(temp)
+        throw new RuntimeException("Tamanho inesperado ao baixar " + relativePath)
+    }
+
+    Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING)
+    println("Modelo de embeddings pronto em: " + target)
+}
+
+downloadQwenTtsArtifact(relativePath: String, expectedSize: Long) {
+    String revision = "f9e5478a47ac9d0953f983c91b8a1727f24761c1"
+    String modelDir = "./models/Qwen3-TTS-12Hz-0.6B-Base"
+    Path target = Paths.get(modelDir).resolve(relativePath)
+    Path parent = target.getParent()
+    if (parent != null) {
+        Files.createDirectories(parent)
+    }
+
+    if (Files.exists(target) && Files.size(target) == expectedSize) {
+        println("Arquivo ja presente: " + target)
+        return
+    }
+
+    Path temp = Paths.get(target.toString() + ".part")
+    String urlStr =
+        "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base/resolve/" +
+        revision + "/" + relativePath
+
+    println("Baixando: " + relativePath)
+    URL url = new URL(urlStr)
+    URLConnection connection = url.openConnection()
+    connection.setConnectTimeout(30000)
+    connection.setReadTimeout(60000)
+
+    InputStream input = connection.getInputStream()
+    try {
+        Files.copy(input, temp, StandardCopyOption.REPLACE_EXISTING)
+    } finally {
+        input.close()
+    }
+
+    if (Files.size(temp) != expectedSize) {
+        Files.deleteIfExists(temp)
+        throw new RuntimeException("Tamanho inesperado ao baixar " + relativePath)
+    }
+
+    Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING)
+    println("Baixado: " + target)
 }

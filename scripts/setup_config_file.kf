@@ -36,6 +36,14 @@ setup_config_file(environment: String) {
         "# Opcoes: true, false\n" +
         "autoWeaningEnabled=true\n" +
         "# Opcoes: true, false\n" +
-        "accentAssistBoost=true\n"
+        "accentAssistBoost=true\n" +
+        "\n# TTS separado do provider de LLM\n" +
+        "ttsProvider=qwen3-tts\n" +
+        "ttsModel=Qwen/Qwen3-TTS-12Hz-0.6B-Base\n" +
+        "ttsModelPath=./models/Qwen3-TTS-12Hz-0.6B-Base\n" +
+        "ttsStreamingEnabled=true\n" +
+        "voiceCloningEnabled=false\n" +
+        "voiceReferencePath=\n" +
+        "voiceReferenceTextPath=\n"
     )
 }
