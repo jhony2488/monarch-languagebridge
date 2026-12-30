@@ -5,9 +5,11 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
 import java.nio.file.StandardCopyOption
+import java.lang.Thread
 
 setup_models() {
     String urlStr = "https://huggingface.co/bartowski/Qwen2.5-3B-Instruct-GGUF/resolve/main/Qwen2.5-3B-Instruct-Q4_K_M.gguf"
+    Long expectedSize = 1000000000L
 
     Path dir = Paths.get("./models")
     Bool existe = Files.exists(dir)
@@ -21,6 +23,7 @@ setup_models() {
     Path targetModelTTS = Paths.get("./models/Qwen3-TTS-12Hz-0.6B-Base")
     Path temp = Paths.get("./models/Qwen2.5-3B-Instruct-Q4_K_M.gguf.part")
 
+
     if(!Files.exists(targetModelTTS) || Files.size(targetModelTTS) != 1829344272L) downloadQwenTtsModel()
     if(!Files.exists(targetEmbedding) || Files.size(targetEmbedding) != 131624960L) downloadEmbeddingModel()
 
@@ -30,16 +33,35 @@ setup_models() {
     }
 
     println("Baixando modelo via stream...")
-    URL url = new URL(urlStr)
-    InputStream input = url.openStream()
-    try {
-        Files.copy(input, temp, StandardCopyOption.REPLACE_EXISTING)
-    } finally {
-        input.close()
-    }
+    Int attempt = 1
 
-    Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING)
-    println("Modelo pronto em: " + target)
+    while (attempt <= 3) {
+        URL url = new URL(urlStr)
+        InputStream input = url.openStream()
+        try {
+            Files.copy(input, temp, StandardCopyOption.REPLACE_EXISTING)
+        } finally {
+            input.close()
+        }
+
+        if (Files.exists(temp) && Files.size(temp) > expectedSize) {
+            Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING)
+            println("Baixado: " + target)
+            break;
+        }
+
+        Files.deleteIfExists(temp)
+
+        if (attempt == 3) {
+            throw new RuntimeException("Falha ao baixar " + target)
+        }
+
+        Thread.sleep(1000L * attempt)
+        attempt = attempt + 1
+
+        Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING)
+        println("Modelo pronto em: " + target)
+    }
 }
 
 downloadQwenTtsModel() {
@@ -72,21 +94,38 @@ downloadEmbeddingModel() {
         revision + "/" + relativePath
 
     println("Baixando modelo de embeddings Q8_0...")
-    URL url = new URL(urlStr)
-    URLConnection connection = url.openConnection()
-    connection.setConnectTimeout(30000)
-    connection.setReadTimeout(60000)
 
-    InputStream input = connection.getInputStream()
-    try {
-        Files.copy(input, temp, StandardCopyOption.REPLACE_EXISTING)
-    } finally {
-        input.close()
-    }
+    Int attempt = 1
 
-    if (Files.size(temp) != expectedSize) {
+    while (attempt <= 3) {
+        URL url = new URL(urlStr)
+        URLConnection connection = url.openConnection()
+        connection.setConnectTimeout(30000)
+        connection.setReadTimeout(60000)
+
+        InputStream input = connection.getInputStream()
+        try {
+            Files.copy(input, temp, StandardCopyOption.REPLACE_EXISTING)
+        }  
+        catch(String e){
+            println("erro: " + e)
+        }
+        finally {
+            input.close()
+        }
+
+        if (Files.exists(temp) && Files.size(temp) == expectedSize) {
+            break;
+        }
+
         Files.deleteIfExists(temp)
-        throw new RuntimeException("Tamanho inesperado ao baixar " + relativePath)
+
+        if (attempt == 3) {
+            throw new RuntimeException("Falha ao baixar " + relativePath)
+        }
+
+        Thread.sleep(1000L * attempt)
+        attempt = attempt + 1
     }
 
     Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING)
@@ -113,23 +152,42 @@ downloadQwenTtsArtifact(relativePath: String, expectedSize: Long) {
         revision + "/" + relativePath
 
     println("Baixando: " + relativePath)
-    URL url = new URL(urlStr)
-    URLConnection connection = url.openConnection()
-    connection.setConnectTimeout(30000)
-    connection.setReadTimeout(60000)
 
-    InputStream input = connection.getInputStream()
-    try {
-        Files.copy(input, temp, StandardCopyOption.REPLACE_EXISTING)
-    } finally {
-        input.close()
+    Int attempt = 1
+
+    while (attempt <= 3) {
+            URL url = new URL(urlStr)
+            URLConnection connection = url.openConnection()
+            connection.setConnectTimeout(30000)
+            connection.setReadTimeout(60000)
+            InputStream input = connection.getInputStream()
+            try {
+                Files.copy(input, temp, StandardCopyOption.REPLACE_EXISTING)
+            } 
+            catch(String e){
+                println("erro: " + e)
+            }
+            finally {
+                input.close()
+            }
+
+            if (Files.size(temp) != expectedSize) {
+                Files.deleteIfExists(temp)
+                if (attempt >= 3) {
+                    throw new RuntimeException(
+                        "Falha ao baixar " + relativePath + " após " + attempt + " tentativas"
+                    )
+                }
+
+                Thread.sleep(1000L * attempt)
+                attempt = attempt + 1
+            }
+            else{
+                break;
+            }
     }
 
-    if (Files.size(temp) != expectedSize) {
-        Files.deleteIfExists(temp)
-        throw new RuntimeException("Tamanho inesperado ao baixar " + relativePath)
-    }
-
+   
     Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING)
     println("Baixado: " + target)
 }

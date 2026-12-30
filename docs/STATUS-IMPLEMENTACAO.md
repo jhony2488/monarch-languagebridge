@@ -29,7 +29,7 @@ Este checklist acompanha o progresso do código em relação à visão funcional
 - [x] Ignorar o download quando o arquivo final já existe e ultrapassa o tamanho mínimo configurado no script.
 - [x] Baixar `multilingual-e5-small` em GGUF Q8_0 para `models/multilingual-e5-small/`, usando Java/Kof, revisão fixada e conferência do tamanho.
 - [ ] Validar o arquivo por checksum ou mecanismo equivalente.
-- [ ] Tratar falhas de rede, download incompleto, retry e retomada.
+- [x] Tratar falhas de rede, download incompleto, retry e retomada.
 - [ ] Adicionar teste automatizado do fluxo sem exigir baixar o modelo real.
 
 ## Fronteira de dependências e runtime local
