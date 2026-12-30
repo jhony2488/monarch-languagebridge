@@ -12,7 +12,6 @@ setup_config_file(environment: String) {
         "# sourceLang aceita auto; ambos aceitam locale, por exemplo en-US ou pt-BR\n" +
         "sourceLang=auto\n" +
         "targetLang=pt-BR\n" +
-        "# Opcoes: true, false\n" +
         "keepWarm=true\n" +
         "environment=" + environment + "\n\n" +
         "# Opcoes: LOCAL_ONLY, HYBRID_WITH_CONSENT\n" +
@@ -25,7 +24,6 @@ setup_config_file(environment: String) {
         "physicalHeadsetId=\n" +
         "vadSilenceMs=400\n" +
         "ttlMs=2800\n" +
-        "# Opcoes: true, false\n" +
         "streamInterimCaptions=true\n" +
         "# Opcoes: LEVEL_1_ACTIVE, LEVEL_2_GUIDED_ANCHORS, LEVEL_3_ON_DEMAND, LEVEL_4_AUTONOMOUS\n" +
         "assistanceLevel=LEVEL_2_GUIDED_ANCHORS\n" +
@@ -33,9 +31,7 @@ setup_config_file(environment: String) {
         "captionMode=BILINGUAL_COMPACT\n" +
         "# Opcoes: TELEPROMPTER_HINTS, TEXT_DRAFT_ONLY, AUDIO_GUIDE_OPTIONAL\n" +
         "responseAidMode=TELEPROMPTER_HINTS\n" +
-        "# Opcoes: true, false\n" +
         "autoWeaningEnabled=true\n" +
-        "# Opcoes: true, false\n" +
         "accentAssistBoost=true\n" +
         "\n# TTS separado do provider de LLM\n" +
         "ttsProvider=qwen3-tts\n" +
