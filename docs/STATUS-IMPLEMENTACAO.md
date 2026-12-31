@@ -27,8 +27,8 @@ Este checklist acompanha o progresso do código em relação à visão funcional
 - [x] Criar a pasta `models/` quando necessário.
 - [x] Baixar o modelo para um arquivo temporário e movê-lo para o nome final após a cópia.
 - [x] Ignorar o download quando o arquivo final já existe e ultrapassa o tamanho mínimo configurado no script.
-- [x] Baixar `multilingual-e5-small` em GGUF Q8_0 para `models/multilingual-e5-small/`, usando Java/Kof, revisão fixada e conferência do tamanho.
-- [ ] Validar o arquivo por checksum ou mecanismo equivalente.
+- [x] Baixar `multilingual-e5-small`,`Qwen3-TTS-12Hz-0.6B-Base`,`Qwen2.5-3B-Instruct-Q4_K_M` em GGUF Q8_0 para `models/*`, usando Java/Kof, revisão fixada e conferência do tamanho.
+- [x] Validar o arquivo por checksum ou mecanismo equivalente.
 - [x] Tratar falhas de rede, download incompleto, retry e retomada.
 - [ ] Adicionar teste automatizado do fluxo sem exigir baixar o modelo real.
 
