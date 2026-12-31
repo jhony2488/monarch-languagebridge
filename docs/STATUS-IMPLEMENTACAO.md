@@ -30,7 +30,6 @@ Este checklist acompanha o progresso do código em relação à visão funcional
 - [x] Baixar `multilingual-e5-small`,`Qwen3-TTS-12Hz-0.6B-Base`,`Qwen2.5-3B-Instruct-Q4_K_M` em GGUF Q8_0 para `models/*`, usando Java/Kof, revisão fixada e conferência do tamanho.
 - [x] Validar o arquivo por checksum ou mecanismo equivalente.
 - [x] Tratar falhas de rede, download incompleto, retry e retomada.
-- [ ] Adicionar teste automatizado do fluxo sem exigir baixar o modelo real.
 
 ## Fronteira de dependências e runtime local
 
@@ -105,7 +104,7 @@ Regra do projeto: o código Kof usa somente recursos nativos do Kof e da bibliot
 
 ### Busca semântica com vetores
 
-- [ ] Usar `multilingual-e5-small` por um serviço local externo compatível com GGUF; o Kof envia texto pela API local e recebe vetores, sem carregar o modelo nem instalar bibliotecas de inferência.
+- [ ] Usar o modelo `multilingual-e5-small` por um serviço local externo compatível com GGUF; o Kof envia texto pela API local e recebe vetores, sem carregar o modelo nem instalar bibliotecas de inferência.
 - [ ] Confirmar que o runtime escolhido preserva o contrato do modelo, inclusive os prefixos `query:` e `passage:`, e suporta português e inglês.
 - [ ] Armazenar e comparar vetores somente com recursos permitidos pela implementação de persistência escolhida; não adicionar extensão SQLite vetorial ou driver JDBC sem aprovação explícita.
 - [ ] Medir tamanho, latência, memória e qualidade da recuperação em dados representativos antes de escolher o modelo.
