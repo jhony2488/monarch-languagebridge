@@ -6,6 +6,10 @@ import java.nio.file.Path
 import java.nio.file.Paths
 import java.nio.file.StandardCopyOption
 import java.lang.Thread
+import java.security.DigestInputStream
+import java.security.MessageDigest;
+import java.util.HexFormat
+import java.io.OutputStream
 
 setup_models() {
     String urlStr = "https://huggingface.co/bartowski/Qwen2.5-3B-Instruct-GGUF/resolve/main/Qwen2.5-3B-Instruct-Q4_K_M.gguf"
@@ -40,8 +44,20 @@ setup_models() {
         InputStream input = url.openStream()
         try {
             Files.copy(input, temp, StandardCopyOption.REPLACE_EXISTING)
-        } finally {
+        } 
+        catch(String e){
+            println("erro: " + e)
+        }
+        finally {
             input.close()
+        }
+
+        String actualSha256 = sha256File(temp)
+        String expectedSha256 = "9c9f56a391a3abbd5b89d0245bf6106081bcc3173119d4229235dd9d23253f94"
+        
+        if (actualSha256 != expectedSha256) {
+            Files.deleteIfExists(temp)
+            throw new RuntimeException("SHA-256 nao confere: " + temp)
         }
 
         if (Files.exists(temp) && Files.size(temp) > expectedSize) {
@@ -65,17 +81,17 @@ setup_models() {
 }
 
 downloadQwenTtsModel() {
-    downloadQwenTtsArtifact("config.json", 4494L)
-    downloadQwenTtsArtifact("generation_config.json", 245L)
-    downloadQwenTtsArtifact("merges.txt", 1671839L)
-    downloadQwenTtsArtifact("model.safetensors", 1829344272L)
-    downloadQwenTtsArtifact("preprocessor_config.json", 127L)
-    downloadQwenTtsArtifact("tokenizer_config.json", 7344L)
-    downloadQwenTtsArtifact("vocab.json", 2776833L)
-    downloadQwenTtsArtifact("speech_tokenizer/config.json", 2336L)
-    downloadQwenTtsArtifact("speech_tokenizer/configuration.json", 76L)
-    downloadQwenTtsArtifact("speech_tokenizer/model.safetensors", 682293092L)
-    downloadQwenTtsArtifact("speech_tokenizer/preprocessor_config.json", 234L)
+    downloadQwenTtsArtifact("config.json", 4494L, "2e714c787c8edb98b05432685cddb634add2de4d4e645f653d68251ef72ba011")
+    downloadQwenTtsArtifact("generation_config.json", 245L, "f1b90b4513f3b34c62851049e2492d7b4c5940daf1276f89c82b8ef04127f3aa")
+    downloadQwenTtsArtifact("merges.txt", 1671839L, "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3")
+    downloadQwenTtsArtifact("model.safetensors", 1829344272L, "180b3b10eb1c9f1b4db7806d5475bae3071c0243c299d49926bab1da3b6946f6")
+    downloadQwenTtsArtifact("preprocessor_config.json", 127L, "efdde1022ea9d76928bf7a9cd53139138f5ba2e466e837f08f6105ab1af1c119")
+    downloadQwenTtsArtifact("tokenizer_config.json", 7344L, "dc3c31c3bdaedd5016382bb3cbe07323026775ad51f5a4fb564505992ae4a670")
+    downloadQwenTtsArtifact("vocab.json", 2776833L, "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910")
+    downloadQwenTtsArtifact("speech_tokenizer/config.json", 2336L, "ee65bb901c876664ab8707c487157aa1a6ee57c65969b28fb5ec9dc211e68167")
+    downloadQwenTtsArtifact("speech_tokenizer/configuration.json", 76L, "6bc26d64eb5024b4d1dab5a52371958b429256d6c9d59787f1f5294a54e0cebd")
+    downloadQwenTtsArtifact("speech_tokenizer/model.safetensors", 682293092L, "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258")
+    downloadQwenTtsArtifact("speech_tokenizer/preprocessor_config.json", 234L, "fcb3805e597e786d4067706e602f6688524640f8d3396790e2e09b5942fcbdfb")
 
     println("Modelo Qwen3-TTS pronto em: ./models/Qwen3-TTS-12Hz-0.6B-Base")
 }
@@ -114,6 +130,14 @@ downloadEmbeddingModel() {
             input.close()
         }
 
+        String actualSha256 = sha256File(temp)
+        String expectedSha256 = "0a34067a40f25d3149b36885faa62bee0e5284d0f9edc102acfc00e115d953e8"
+
+        if (actualSha256 != expectedSha256) {
+            Files.deleteIfExists(temp)
+            throw new RuntimeException("SHA-256 nao confere: " + relativePath)
+        }
+
         if (Files.exists(temp) && Files.size(temp) == expectedSize) {
             break;
         }
@@ -132,7 +156,7 @@ downloadEmbeddingModel() {
     println("Modelo de embeddings pronto em: " + target)
 }
 
-downloadQwenTtsArtifact(relativePath: String, expectedSize: Long) {
+downloadQwenTtsArtifact(relativePath: String, expectedSize: Long, expectedSha256: String) {
     String revision = "f9e5478a47ac9d0953f983c91b8a1727f24761c1"
     String modelDir = "./models/Qwen3-TTS-12Hz-0.6B-Base"
     Path target = Paths.get(modelDir).resolve(relativePath)
@@ -161,6 +185,7 @@ downloadQwenTtsArtifact(relativePath: String, expectedSize: Long) {
             connection.setConnectTimeout(30000)
             connection.setReadTimeout(60000)
             InputStream input = connection.getInputStream()
+
             try {
                 Files.copy(input, temp, StandardCopyOption.REPLACE_EXISTING)
             } 
@@ -169,6 +194,13 @@ downloadQwenTtsArtifact(relativePath: String, expectedSize: Long) {
             }
             finally {
                 input.close()
+            }
+
+            String actualSha256 = sha256File(temp)
+
+            if (actualSha256 != expectedSha256) {
+                Files.deleteIfExists(temp)
+                throw new RuntimeException("SHA-256 nao confere: " + relativePath)
             }
 
             if (Files.size(temp) != expectedSize) {
@@ -190,4 +222,18 @@ downloadQwenTtsArtifact(relativePath: String, expectedSize: Long) {
    
     Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING)
     println("Baixado: " + target)
+}
+
+sha256File(path: Path): String {
+    MessageDigest digest = MessageDigest.getInstance("SHA-256")
+    DigestInputStream input =
+        new DigestInputStream(Files.newInputStream(path), digest)
+
+    try {
+        input.transferTo(OutputStream.nullOutputStream())
+    } finally {
+        input.close()
+    }
+
+    return HexFormat.of().formatHex(digest.digest())
 }
