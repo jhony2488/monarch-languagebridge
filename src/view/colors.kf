@@ -1,0 +1,64 @@
+package view
+
+class Colors {
+    // Primary: Electric Cyan (neon glow, outline principal)
+    static Int primary    = 0x00E5FF // Electric Cyan #00E5FF
+    static Int primaryLight = 0x22D3EE // Light Cyan #22D3EE
+    static Int primaryDark  = 0x00BCD4 // Darker Cyan #00BCD4
+
+    static Int secondary  = 0xA855F7 // Royal Violet #A855F7
+    static Int secondaryLight = 0xC084FC // Light Violet #C084FC
+    static Int secondaryDark  = 0x6D28D9 // Darker Violet #6D28D9
+
+    // Accent: Dourado (soberania, qualidade, excelência, level 4)
+    static Int accent     = 0xFFB300 // Gold #FFB300
+    static Int accentLight  = 0xFFCA28 // Light Gold #FFCA28
+    static Int accentDark   = 0xFF8F00 // Dark Gold #FF8F00
+
+    // Background: Deep Obsidian (elegância, modernidade)
+    static Int background = 0x0B0F17 // Deep Obsidian #0B0F17
+    static Int backgroundLight = 0x0F131A // Slightly lighter #0F131A
+
+    // Surface: Cinza azulado escuro (profundidade, tecnologia)
+    static Int surface    = 0x1A1A2E // Dark Blue-Gray #1A1A2E
+    static Int surfaceLight = 0x16213E // Lighter Blue-Gray #16213E
+    static Int surfaceDark  = 0x0F0F1A // Darker Blue-Gray #0F0F1A
+
+    // Text: Branco e cinza claro (legibilidade)
+    static Int text       = 0xFFFFFF // Pure White #FFFFFF
+    static Int textSecondary = 0xB0BEC5 // Light Gray #B0BEC5
+    static Int textTertiary = 0x78909C // Medium Gray #78909C
+
+    static Int error      = 0xD32F2F // Red #D32F2F
+    static Int errorLight = 0xEF5350 // Light Red #EF5350
+    static Int success    = 0x00C853 // Green #00C853
+    static Int successLight = 0x69F0AE // Light Green #69F0AE
+    static Int warning    = 0xFF6F00 // Orange #FF6F00
+    static Int warningLight = 0xFFAB40 // Light Orange #FFAB40
+
+    // Additional semantic colors
+    static Int info       = 0x2196F3 // Info Blue #2196F3
+    static Int neutral    = 0x607D8B // Neutral Gray #607D8B
+    static Int divider    = 0x37474F // Divider Gray #37474F
+
+    // Level Colors (Níveis de Desmame)
+    static Int level0Primary = 0xFF6B00 // Amber #FF6B00 (Emergency)
+    static Int level0Secondary = 0xDC2626 // Red #DC2626
+    static Int level0Accent = 0xF97316 // Orange #F97316
+
+    static Int level1Primary = 0xA855F7 // Purple #A855F7 (Active Support)
+    static Int level1Secondary = 0x6D28D9 // Dark Purple #6D28D9
+    static Int level1Accent = 0xC084FC // Light Purple #C084FC
+
+    static Int level2Primary = 0x00E5FF // Cyan #00E5FF (Guided Anchors - Padrão)
+    static Int level2Secondary = 0x00BCD4 // Dark Cyan #00BCD4
+    static Int level2Accent = 0x22D3EE // Light Cyan #22D3EE
+
+    static Int level3Primary = 0x10B981 // Green #10B981 (On Demand)
+    static Int level3Secondary = 0x059669 // Dark Green #059669
+    static Int level3Accent = 0x34D399 // Light Green #34D399
+
+    static Int level4Primary = 0xFFB300 // Gold #FFB300 (Autonomous)
+    static Int level4Secondary = 0xFF8F00 // Dark Gold #FF8F00
+    static Int level4Accent = 0xFFCA28 // Light Gold #FFCA28
+}
