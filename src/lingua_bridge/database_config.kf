@@ -1,0 +1,138 @@
+package lingua_bridge
+
+import kof.db
+import java.lang.System
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.Paths
+import java.util.ArrayList
+import java.util.List
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+
+class DatabaseConfig {
+    String path = ""
+    String database = ""
+    private final ExecutorService dbExecutor = Executors.newSingleThreadExecutor()
+
+    public constructor(environment: String, requestedPath: String = "") {
+        if (environment == null || environment.trim() == "") {
+            throw new IllegalArgumentException("environment deve ser development ou production")
+        }
+
+        String normalizedEnvironment = environment.trim().toLowerCase()
+        if (normalizedEnvironment != "development" && normalizedEnvironment != "production") {
+            throw new IllegalArgumentException(
+                "environment inválido: " + environment + ". Use development ou production."
+            )
+        }
+
+        String resolvedPath = requestedPath
+        if (resolvedPath == null || resolvedPath.trim() == "") {
+            if (normalizedEnvironment == "development") {
+                resolvedPath = Paths.get(".", "configs", "lingua.sqlite").toString()
+            } else {
+                String os = System.getProperty("os.name").toLowerCase()
+                String home = System.getProperty("user.home")
+                String dataDir
+
+                if (os.contains("win")) {
+                    dataDir = System.getenv("APPDATA")
+                    if (dataDir == null || dataDir.trim() == "") {
+                        dataDir = Paths.get(home, "AppData", "Roaming").toString()
+                    }
+                    resolvedPath = Paths.get(dataDir, "Monarch", "LinguaBridge", "lingua.sqlite").toString()
+                } else if (os.contains("mac")) {
+                    resolvedPath = Paths.get(
+                        home, "Library", "Application Support", "Monarch", "LinguaBridge", "lingua.sqlite"
+                    ).toString()
+                } else {
+                    String dataHome = System.getenv("XDG_DATA_HOME")
+                    if (dataHome == null || dataHome.trim() == "") {
+                        dataHome = Paths.get(home, ".local", "share").toString()
+                    }
+                    resolvedPath = Paths.get(dataHome, "monarch", "lingua-bridge", "lingua.sqlite").toString()
+                }
+            }
+        }
+
+        this.path = Paths.get(resolvedPath).toAbsolutePath().normalize().toString()
+        connectionDatabase()
+    }
+
+    connectionDatabase(){
+        Path databasePath = Paths.get(path)
+        Path parent = databasePath.getParent()
+        if (parent != null) {
+            Files.createDirectories(parent)
+        }
+
+        database = db.connect("jdbc:sqlite:" + path)
+        db.execute(database, "PRAGMA foreign_keys = ON;")
+        db.execute(database, "PRAGMA journal_mode=WAL;")
+        db.execute(database, "PRAGMA busy_timeout=5000;")
+    }
+
+    List<String> query(sql: String) {
+        if (database == "") return new ArrayList<String>()
+        return db.query(database, sql)
+    }
+
+    Int execute(sql: String) {
+        if (database == "") return -1
+        return db.execute(database, sql)
+    }
+
+    Int executeMulti(sqlExecutions: String[]) {
+        if (database == "" || sqlExecutions == null) return -1
+
+        database.withTransaction(() -> {
+           for (var sqlExecution in sqlExecutions) {
+                db.execute(database,sqlExecution )
+            }
+        })
+        return 0; 
+    }
+
+    // Desacopla da EDT / thread de call
+    void queryAsync(String sql, Callback<List<String>> onSuccess, Callback<Exception> onError) {
+        dbExecutor.submit(() -> {
+            try {
+                List<String> rows = database.query(sql)
+                onSuccess.call(rows)
+            } catch (Exception ex) {
+                onError.call(ex)
+            }
+        })
+    }
+
+    void executeAsync(String sql, Callback<Int> onSuccess, Callback<Exception> onError) {
+        dbExecutor.submit(() -> {
+            try {
+                Int affected = execute(sql)
+                onSuccess.call(affected)
+            } catch (Exception ex) {
+                onError.call(ex)
+            }
+        })
+    }
+
+    void executeMultiQueryFromFile(String filePath) {
+        if (database == "") return
+
+        Path path = Paths.get(filePath)
+        if (!Files.exists(path)) {
+            println("Arquivo de migração não encontrado: " + filePath)
+            return
+        }
+
+        String content = new String(Files.readAllBytes(path))
+        String[] sqlExecutions = content.split(";")
+
+        executeMulti(sqlExecutions)
+    }
+
+    disconnectionDatabase(){
+        db.close(database)
+    }
+}
