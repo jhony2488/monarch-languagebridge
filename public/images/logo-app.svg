@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="strongGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="10" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="innerGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <linearGradient id="app-cyanGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#00E5FF;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#00D4FF;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#00BCD4;stop-opacity:1" />
+    </linearGradient>
+
+    <linearGradient id="app-violetGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#A855F7;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#7C3AED;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#6D28D9;stop-opacity:1" />
+    </linearGradient>
+
+    <linearGradient id="app-bridgeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#7C3AED;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#00E5FF;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#7C3AED;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="#0B0F17" rx="32" />
+
+  <g transform="translate(256, 256)" filter="url(#strongGlow)">
+    <path d="M0 -190 L165 -95 L165 95 L0 190 L-165 95 L-165 -95 Z"
+          fill="none" stroke="url(#app-cyanGradient)" stroke-width="6" stroke-linejoin="miter"/>
+    <path d="M0 -160 L138 -80 L138 80 L0 160 L-138 80 L-138 -80 Z"
+          fill="none" stroke="url(#app-violetGradient)" stroke-width="3" stroke-linejoin="miter"/>
+
+    <g stroke="#00E5FF" stroke-width="2" fill="none" opacity="0.6">
+      <path d="M-150 -85 L-165 -95 L-150 -105"/>
+      <path d="M150 -85 L165 -95 L150 -105"/>
+      <path d="M-150 85 L-165 95 L-150 105"/>
+      <path d="M150 85 L165 95 L150 105"/>
+    </g>
+  </g>
+
+
+
+  <!-- Enhanced sound waves with circular patterns and vertical bars - centered and larger -->
+  <g transform="translate(256, 256)" filter="url(#glow)">
+    <!-- Concentric circular sound waves -->
+    <circle cx="0" cy="0" r="25" fill="none" stroke="url(#app-cyanGradient)" stroke-width="4"/>
+    <circle cx="0" cy="0" r="40" fill="none" stroke="url(#app-violetGradient)" stroke-width="3" opacity="0.8"/>
+    <circle cx="0" cy="0" r="55" fill="none" stroke="url(#app-cyanGradient)" stroke-width="2.5" opacity="0.6"/>
+    <circle cx="0" cy="0" r="70" fill="none" stroke="url(#app-violetGradient)" stroke-width="2" opacity="0.4"/>
+    <circle cx="0" cy="0" r="85" fill="none" stroke="url(#app-cyanGradient)" stroke-width="1.5" opacity="0.2"/>
+
+    <!-- Dynamic vertical sound bars -->
+    <g stroke="#00E5FF" stroke-width="4" stroke-linecap="round" opacity="0.9">
+      <line x1="-70" y1="-25" x2="-70" y2="25"/>
+      <line x1="-50" y1="-35" x2="-50" y2="35"/>
+      <line x1="-30" y1="-30" x2="-30" y2="30"/>
+      <line x1="-10" y1="-40" x2="-10" y2="40"/>
+      <line x1="10" y1="-40" x2="10" y2="40"/>
+      <line x1="30" y1="-30" x2="30" y2="30"/>
+      <line x1="50" y1="-35" x2="50" y2="35"/>
+      <line x1="70" y1="-25" x2="70" y2="25"/>
+    </g>
+
+    <!-- Center glow point -->
+    <circle cx="0" cy="0" r="12" fill="#00E5FF" filter="url(#strongGlow)"/>
+  </g>
+
+  <!-- Bottom panel with text -->
+  <g transform="translate(256, 450)">
+    <rect x="-120" y="-25" width="240" height="50" fill="#0B0F17" stroke="url(#app-cyanGradient)" stroke-width="2" rx="8" filter="url(#glow)"/>
+    <text x="0" y="8" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="22" font-weight="900" fill="#00E5FF" letter-spacing="4">
+      LOCAL-FIRST
+    </text>
+  </g>
+
+  <g opacity="0.3">
+    <circle cx="100" cy="150" r="2" fill="#00E5FF" filter="url(#glow)"/>
+    <circle cx="400" cy="130" r="2" fill="#A855F7" filter="url(#glow)"/>
+    <circle cx="80" cy="320" r="2" fill="#00E5FF" filter="url(#glow)"/>
+    <circle cx="420" cy="360" r="2" fill="#A855F7" filter="url(#glow)"/>
+  </g>
+</svg>

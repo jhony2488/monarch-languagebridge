@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="strongGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <linearGradient id="favicon-cyanGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#00E5FF;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#00BCD4;stop-opacity:1" />
+    </linearGradient>
+
+    <linearGradient id="favicon-violetGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#A855F7;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#6D28D9;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+
+  <rect width="64" height="64" fill="#0B0F17" rx="8" />
+
+  <g transform="translate(32, 32)" filter="url(#strongGlow)">
+    <path d="M0 -24 L21 -12 L21 12 L0 24 L-21 12 L-21 -12 Z"
+          fill="none" stroke="url(#favicon-cyanGradient)" stroke-width="3" stroke-linejoin="miter"/>
+    <path d="M0 -20 L17 -10 L17 10 L0 20 L-17 10 L-17 -10 Z"
+          fill="none" stroke="url(#favicon-violetGradient)" stroke-width="2" stroke-linejoin="miter"/>
+
+    <g stroke="#00E5FF" stroke-width="1.5" fill="none" opacity="0.6">
+      <path d="M-19 -11 L-21 -12 L-19 -13"/>
+      <path d="M19 -11 L21 -12 L19 -13"/>
+      <path d="M-19 11 L-21 12 L-19 13"/>
+      <path d="M19 11 L21 12 L19 13"/>
+    </g>
+  </g>
+
+  <!-- Enhanced sound waves for favicon -->
+  <g transform="translate(32, 32)" filter="url(#glow)">
+    <!-- Concentric circular sound waves -->
+    <circle cx="0" cy="0" r="6" fill="none" stroke="url(#favicon-cyanGradient)" stroke-width="2.5"/>
+    <circle cx="0" cy="0" r="10" fill="none" stroke="url(#favicon-violetGradient)" stroke-width="2" opacity="0.8"/>
+    <circle cx="0" cy="0" r="14" fill="none" stroke="url(#favicon-cyanGradient)" stroke-width="1.5" opacity="0.6"/>
+    <circle cx="0" cy="0" r="18" fill="none" stroke="url(#favicon-violetGradient)" stroke-width="1" opacity="0.4"/>
+
+    <!-- Dynamic vertical sound bars -->
+    <g stroke="#00E5FF" stroke-width="2" stroke-linecap="round" opacity="0.9">
+      <line x1="-10" y1="-5" x2="-10" y2="5"/>
+      <line x1="-5" y1="-8" x2="-5" y2="8"/>
+      <line x1="0" y1="-10" x2="0" y2="10"/>
+      <line x1="5" y1="-8" x2="5" y2="8"/>
+      <line x1="10" y1="-5" x2="10" y2="5"/>
+    </g>
+
+    <!-- Center glow point -->
+    <circle cx="0" cy="0" r="3" fill="#00E5FF" filter="url(#strongGlow)"/>
+  </g>
+</svg>
