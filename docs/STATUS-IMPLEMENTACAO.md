@@ -1,6 +1,6 @@
 # Status de implementação
 
-**Atualizado em:** 30/12/2026
+**Atualizado em:** 01/01/2027
 
 Este checklist acompanha o progresso do código em relação à visão funcional descrita em [Monarch-LinguaBridge.md](./Monarch-LinguaBridge.md). Marque uma caixa somente quando houver implementação e evidência compatíveis. Uma opção existir no arquivo de configuração não significa que a feature esteja aplicada.
 
@@ -97,7 +97,9 @@ Regra do projeto: o código Kof usa somente recursos nativos do Kof e da bibliot
 
 - [ ] Definir o esquema local para histórico mínimo de calls, vocabulário, correções, preferências e metadados; não persistir áudio bruto por padrão.
 - [ ] Verificar se SQLite pode ser usado sem dependências externas: o JDK não inclui um driver SQLite/JDBC; se não for viável dentro da filosofia do projeto, reavaliar o formato de persistência em vez de adicionar silenciosamente uma biblioteca.
-- [ ] Implementar migrações versionadas, transações e tratamento de corrupção/indisponibilidade do banco.
+- [ ] Implementar `DatabaseConfig` e `DatabaseService` usando o mecanismo de persistência aprovado, centralizando caminho, abertura e fechamento do banco.
+- [ ] Inicializar a conexão do banco na aplicação e disponibilizar o serviço aos módulos que precisam consultar ou persistir dados; encerrar a conexão de forma controlada.
+- [ ] Implementar migrações versionadas com registro das versões aplicadas, execução ordenada e transação; registrar cada versão somente após sucesso e interromper a inicialização se uma migração falhar.
 - [ ] Exportar e importar um backup consistente do banco, incluindo versão do esquema e validação antes de substituir dados.
 - [ ] Proteger dados pessoais no banco e nos backups; documentar retenção, exclusão e restauração.
 - [ ] Testar backup/restore com operações concorrentes e bancos de versões anteriores.
@@ -118,6 +120,13 @@ Regra do projeto: o código Kof usa somente recursos nativos do Kof e da bibliot
 - [ ] Implementar testes para o runtime em nuvem.
 - [ ] Definir um comando de validação automatizada que cubra os módulos relevantes.
 - [ ] Validar os fluxos ponta a ponta sem depender de serviços ou dados reais não controlados.
+
+## Interface e temas
+
+- [ ] Criar versões clara e escura do design da interface, mantendo componentes e hierarquia visual consistentes entre os temas.
+- [ ] Permitir que o usuário alterne entre os temas pela interface.
+- [ ] Persistir a preferência escolhida e restaurá-la ao iniciar a aplicação.
+- [ ] Verificar legibilidade, contraste e estados dos componentes nos dois temas.
 
 ## Marcos sugeridos
 
