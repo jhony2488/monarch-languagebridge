@@ -17,9 +17,9 @@ Este checklist acompanha o progresso do código em relação à visão funcional
 - [x] Fazer o ponto de entrada inicializar o LinguaBridge em vez de apenas imprimir uma mensagem.
 - [x] Script gera `configs/lingua.cfg` com as opções iniciais e comentários de valores possíveis.
 - [x] Fazer o gerador preservar configuração existente e/ou pedir confirmação antes de sobrescrevê-la.
-- [ ] Validar valores e intervalos das configurações antes de salvá-las.
-- [ ] Usar o diretório de configuração calculado pelo sistema operacional; hoje o caminho efetivo ainda é relativo ao projeto.
-- [ ] Remover dependência de `cmd.exe` da leitura e gravação da configuração.
+- [x] Validar valores e intervalos das configurações antes de salvá-las.
+- [x] Usar o diretório de configuração calculado pelo sistema operacional; hoje o caminho efetivo ainda é relativo ao projeto.
+- [x] Remover dependência de `cmd.exe` da leitura e gravação da configuração.
 - [ ] Conectar os valores carregados aos módulos que devem consumi-los.
 
 ## Preparação do modelo

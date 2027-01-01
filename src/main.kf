@@ -1,0 +1,21 @@
+import javax.swing.JFrame
+import javax.swing.JLabel
+import javax.swing.WindowConstants
+import lingua_bridge.lingua_config
+
+main(args: String[]) {
+    String environment = "development"
+    if (args.length > 0) {
+        environment = args[0]
+    }
+
+    val config = new LinguaConfig(environment)
+    config.loadConfig()
+
+    var window = new JFrame("Monarch LinguaBridge")
+    window.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE)
+    window.setSize(900, 600)
+    window.setLocationRelativeTo(null)
+    window.add(new JLabel("Monarch LinguaBridge"))
+    window.setVisible(true)
+}

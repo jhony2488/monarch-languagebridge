@@ -1,8 +1,52 @@
 import java.lang.System
 import java.util.Scanner
+import kof.process
+import java.lang.System
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.Paths
+
+findProjectRoot(): String {
+    String currentDir = Paths.get("").toAbsolutePath().toString()
+    Path path = Paths.get(currentDir)
+
+    while (path != null) {
+        String dirStr = path.toString()
+        if (Files.exists(Paths.get(dirStr, "kof.toml")) ||
+            Files.exists(Paths.get(dirStr, ".git"))) {
+            return dirStr
+        }
+        path = path.getParent()
+    }
+
+    return currentDir
+}
 
 setup_config_file(environment: String) {
-    val path = Path("configs/lingua.cfg")
+    String os = System.getProperty("os.name").toLowerCase()
+    String home = System.getProperty("user.home")
+    var configDir = ""
+
+    if(environment == "production"){
+        if (os.contains("win")) {
+            var appData = System.getenv("APPDATA")
+            if (appData == null || appData.trim() == "") {
+                appData = Paths.get(home, "AppData", "Roaming").toString()
+            }
+            configDir = Paths.get(appData, "Monarch", "LinguaBridge", "configs").toString()
+        } else if (os.contains("mac")) {
+            configDir = home + "/Library/Application Support/Monarch/LinguaBridge/configs"
+        } else {
+            configDir = home + "/.config/monarch/lingua-bridge"
+        }
+    } else {
+        String projectRoot = findProjectRoot()
+        configDir = Paths.get(projectRoot, "configs").toString()
+    }
+
+    val configFile = Paths.get(configDir, "lingua.cfg").toString()
+
+    val path = Path(configFile)
 
     if (path.exists()) {
         println("A configuracao ja existe: " + path)
@@ -19,10 +63,34 @@ setup_config_file(environment: String) {
     }
 
     path.parent().createDirectories()
+
+    String ggufPathValue
+    String ttsModelPathValue
+
+    if(environment == "production"){
+        String modelsDir
+        if (os.contains("win")) {
+            var appData = System.getenv("APPDATA")
+            if (appData == null || appData.trim() == "") {
+                appData = Paths.get(home, "AppData", "Roaming").toString()
+            }
+            modelsDir = Paths.get(appData, "Monarch", "LinguaBridge", "models").toString()
+        } else if (os.contains("mac")) {
+            modelsDir = home + "/Library/Application Support/Monarch/LinguaBridge/models"
+        } else {
+            modelsDir = home + "/.config/monarch/lingua-bridge/models"
+        }
+        ggufPathValue = Paths.get(modelsDir, "Qwen2.5-3B-Instruct-Q4_K_M.gguf").toString()
+        ttsModelPathValue = Paths.get(modelsDir, "Qwen3-TTS-12Hz-0.6B-Base").toString()
+    } else {
+        ggufPathValue = "./models/Qwen2.5-3B-Instruct-Q4_K_M.gguf"
+        ttsModelPathValue = "./models/Qwen3-TTS-12Hz-0.6B-Base"
+    }
+
     path.writeText(
         "# Opcoes implementadas no runtime: llama.cpp, gpt4all\n" +
         "provider=llama.cpp\n" +
-        "ggufPath=./models/Qwen2.5-3B-Instruct-Q4_K_M.gguf\n" +
+        "ggufPath=" + ggufPathValue + "\n" +
         "modelName=linguabridge-qwen\n" +
         "apiKey=\n" +
         "baseUrl=http://127.0.0.1:8080\n" +
@@ -42,7 +110,7 @@ setup_config_file(environment: String) {
         "vadSilenceMs=400\n" +
         "ttlMs=2800\n" +
         "streamInterimCaptions=true\n" +
-        "# Opcoes: LEVEL_1_ACTIVE, LEVEL_2_GUIDED_ANCHORS, LEVEL_3_ON_DEMAND, LEVEL_4_AUTONOMOUS\n" +
+        "# Opcoes: LEVEL_0_EMERGENCY, LEVEL_1_ACTIVE, LEVEL_2_GUIDED_ANCHORS, LEVEL_3_ON_DEMAND, LEVEL_4_AUTONOMOUS\n" +
         "assistanceLevel=LEVEL_2_GUIDED_ANCHORS\n" +
         "# Opcoes: EN_WITH_PT_TRANSLATION, BILINGUAL_COMPACT, EN_ONLY_WITH_GLOSSARY, ON_DEMAND_ONLY\n" +
         "captionMode=BILINGUAL_COMPACT\n" +
@@ -53,7 +121,7 @@ setup_config_file(environment: String) {
         "\n# TTS separado do provider de LLM\n" +
         "ttsProvider=qwen3-tts\n" +
         "ttsModel=Qwen/Qwen3-TTS-12Hz-0.6B-Base\n" +
-        "ttsModelPath=./models/Qwen3-TTS-12Hz-0.6B-Base\n" +
+        "ttsModelPath=" + ttsModelPathValue + "\n" +
         "ttsStreamingEnabled=true\n" +
         "voiceCloningEnabled=false\n" +
         "voiceReferencePath=\n" +

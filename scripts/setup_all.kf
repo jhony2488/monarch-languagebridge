@@ -1,5 +1,5 @@
 
 main(args: String[]) {
     setup_config_file(args[0])
-    setup_models()
+    setup_models(args[0])
 }
