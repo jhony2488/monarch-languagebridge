@@ -1,13 +1,4 @@
-PRAGMA foreign_keys = ON;
-
-BEGIN TRANSACTION;
-
-CREATE TABLE IF NOT EXISTS schema_migrations (
-  version INTEGER PRIMARY KEY,
-  name TEXT NOT NULL,
-  applied_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-);
-
+-- @statement
 CREATE TABLE IF NOT EXISTS call_sessions (
   session_id TEXT PRIMARY KEY,
   started_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
@@ -21,6 +12,8 @@ CREATE TABLE IF NOT EXISTS call_sessions (
   downlink_state TEXT NOT NULL DEFAULT 'IDLE'
 );
 
+
+-- @statement
 CREATE TABLE IF NOT EXISTS call_memory_entries (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   session_id TEXT REFERENCES call_sessions(session_id) ON DELETE SET NULL,
@@ -45,6 +38,7 @@ CREATE TABLE IF NOT EXISTS call_memory_entries (
   UNIQUE (entry_type, normalized_term, accent_hint)
 );
 
+-- @statement
 CREATE TABLE IF NOT EXISTS transcription_corrections (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   session_id TEXT REFERENCES call_sessions(session_id) ON DELETE SET NULL,
@@ -56,6 +50,7 @@ CREATE TABLE IF NOT EXISTS transcription_corrections (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
+-- @statement
 CREATE TABLE IF NOT EXISTS transcript_chunks (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   session_id TEXT NOT NULL REFERENCES call_sessions(session_id) ON DELETE CASCADE,
@@ -74,6 +69,7 @@ CREATE TABLE IF NOT EXISTS transcript_chunks (
   UNIQUE (session_id, chunk_id, stage)
 );
 
+-- @statement
 CREATE TABLE IF NOT EXISTS voice_profiles (
   profile_id TEXT PRIMARY KEY,
   label TEXT NOT NULL,
@@ -85,6 +81,7 @@ CREATE TABLE IF NOT EXISTS voice_profiles (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
+-- @statement
 CREATE TABLE IF NOT EXISTS bridge_events (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   session_id TEXT REFERENCES call_sessions(session_id) ON DELETE CASCADE,
@@ -96,6 +93,7 @@ CREATE TABLE IF NOT EXISTS bridge_events (
   timestamp_ms INTEGER NOT NULL
 );
 
+-- @statement
 CREATE TABLE IF NOT EXISTS weaning_history (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   session_id TEXT REFERENCES call_sessions(session_id) ON DELETE SET NULL,
@@ -106,6 +104,7 @@ CREATE TABLE IF NOT EXISTS weaning_history (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
+-- @statement
 CREATE TABLE IF NOT EXISTS writing_reviews (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   channel TEXT NOT NULL CHECK (channel IN ('slack', 'teams', 'pr', 'issue', 'comment', 'email')),
@@ -116,6 +115,7 @@ CREATE TABLE IF NOT EXISTS writing_reviews (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
+-- @statement
 CREATE TABLE IF NOT EXISTS memory_embeddings (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   memory_entry_id INTEGER NOT NULL REFERENCES call_memory_entries(id) ON DELETE CASCADE,
@@ -126,19 +126,18 @@ CREATE TABLE IF NOT EXISTS memory_embeddings (
   UNIQUE (memory_entry_id, model_name)
 );
 
+-- @statement
 CREATE INDEX IF NOT EXISTS idx_call_memory_lookup
   ON call_memory_entries (entry_type, normalized_term);
 
+-- @statement
 CREATE INDEX IF NOT EXISTS idx_transcription_corrections_lookup
   ON transcription_corrections (source_lang, accent_hint, recognized_text);
 
+-- @statement
 CREATE INDEX IF NOT EXISTS idx_transcript_chunks_session_ts
   ON transcript_chunks (session_id, timestamp_ms DESC);
 
+-- @statement
 CREATE INDEX IF NOT EXISTS idx_bridge_events_session_event
   ON bridge_events (session_id, event_name, timestamp_ms DESC);
-
-INSERT OR IGNORE INTO schema_migrations (version, name)
-VALUES (1, 'initial_schema');
-
-COMMIT;

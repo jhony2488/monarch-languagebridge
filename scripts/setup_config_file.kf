@@ -7,6 +7,18 @@ import java.nio.file.Path
 import java.nio.file.Paths
 
 findProjectRoot(): String {
+    var configuredRoot = System.getenv("LINGUABRIDGE_PROJECT_ROOT")
+    if (configuredRoot != null && configuredRoot.trim() != "") {
+        Path configuredPath = Paths.get(configuredRoot).toAbsolutePath().normalize()
+        if (Files.exists(Paths.get(configuredPath.toString(), "kof.toml")) ||
+            Files.exists(Paths.get(configuredPath.toString(), ".git"))) {
+            return configuredPath.toString()
+        }
+        throw new IllegalArgumentException(
+            "LINGUABRIDGE_PROJECT_ROOT não aponta para a raiz do projeto: " + configuredRoot
+        )
+    }
+
     String currentDir = Paths.get("").toAbsolutePath().toString()
     Path path = Paths.get(currentDir)
 
@@ -19,7 +31,9 @@ findProjectRoot(): String {
         path = path.getParent()
     }
 
-    return currentDir
+    throw new IllegalStateException(
+        "Raiz do projeto não encontrada. Defina LINGUABRIDGE_PROJECT_ROOT."
+    )
 }
 
 setup_config_file(environment: String) {
@@ -83,8 +97,9 @@ setup_config_file(environment: String) {
         ggufPathValue = Paths.get(modelsDir, "Qwen2.5-3B-Instruct-Q4_K_M.gguf").toString()
         ttsModelPathValue = Paths.get(modelsDir, "Qwen3-TTS-12Hz-0.6B-Base").toString()
     } else {
-        ggufPathValue = "./models/Qwen2.5-3B-Instruct-Q4_K_M.gguf"
-        ttsModelPathValue = "./models/Qwen3-TTS-12Hz-0.6B-Base"
+        String projectRoot = findProjectRoot()
+        ggufPathValue = Paths.get(projectRoot, "models", "Qwen2.5-3B-Instruct-Q4_K_M.gguf").toString()
+        ttsModelPathValue = Paths.get(projectRoot, "models", "Qwen3-TTS-12Hz-0.6B-Base").toString()
     }
 
     path.writeText(

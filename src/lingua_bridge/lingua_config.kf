@@ -43,6 +43,18 @@ class LinguaConfig{
     private Bool cfgVoiceCloningEnabled = false
 
     findProjectRoot(): String {
+        var configuredRoot = System.getenv("LINGUABRIDGE_PROJECT_ROOT")
+        if (configuredRoot != null && configuredRoot.trim() != "") {
+            Path configuredPath = Paths.get(configuredRoot).toAbsolutePath().normalize()
+            if (Files.exists(Paths.get(configuredPath.toString(), "kof.toml")) ||
+                Files.exists(Paths.get(configuredPath.toString(), ".git"))) {
+                return configuredPath.toString()
+            }
+            throw new IllegalArgumentException(
+                "LINGUABRIDGE_PROJECT_ROOT não aponta para a raiz do projeto: " + configuredRoot
+            )
+        }
+
         String currentDir = Paths.get("").toAbsolutePath().toString()
         Path path = Paths.get(currentDir)
 
@@ -55,7 +67,17 @@ class LinguaConfig{
             path = path.getParent()
         }
 
-        return currentDir
+        throw new IllegalStateException(
+            "Raiz do projeto não encontrada. Defina LINGUABRIDGE_PROJECT_ROOT no modo development."
+        )
+    }
+
+    resolveModelPath(modelPath: String): String {
+        Path resolvedPath = Paths.get(modelPath)
+        if (!resolvedPath.isAbsolute() && cfgEnvironment == "development") {
+            resolvedPath = Paths.get(findProjectRoot(), modelPath)
+        }
+        return resolvedPath.normalize().toString()
     }
 
     public constructor(environment: String = "") {
@@ -74,7 +96,10 @@ class LinguaConfig{
         }
         cfgEnvironment = normalizedEnvironment
 
-        String projectRoot = findProjectRoot()
+        String projectRoot = ""
+        if (cfgEnvironment == "development") {
+            projectRoot = findProjectRoot()
+        }
         String modelsDir = ""
 
         if (os.contains("win")) {
@@ -103,7 +128,6 @@ class LinguaConfig{
             cfgGgufPath = Paths.get(projectRoot, "models", "Qwen2.5-3B-Instruct-Q4_K_M.gguf").toString()
             cfgTtsModelPath = Paths.get(projectRoot, "models", "Qwen3-TTS-12Hz-0.6B-Base").toString()
         }
-
     }
 
     configExists(): Bool {
@@ -213,7 +237,7 @@ class LinguaConfig{
         val voiceReferenceTextPath = readKey("voiceReferenceTextPath")
 
         if (p != "") cfgProvider = p 
-        if (g != "") cfgGgufPath = g 
+        if (g != "") cfgGgufPath = resolveModelPath(g)
         if (m != "") cfgModelName = m 
         if (k != "") cfgApiKey = k 
         if (u != "") cfgBaseUrl = u 
@@ -240,7 +264,7 @@ class LinguaConfig{
         if (accentBoost == "false") cfgAccentAssistBoost = false
         if (ttsProvider != "") cfgTtsProvider = ttsProvider
         if (ttsModel != "") cfgTtsModel = ttsModel
-        if (ttsModelPath != "") cfgTtsModelPath = ttsModelPath
+        if (ttsModelPath != "") cfgTtsModelPath = resolveModelPath(ttsModelPath)
         if (ttsStreaming == "true") cfgTtsStreamingEnabled = true
         if (ttsStreaming == "false") cfgTtsStreamingEnabled = false
         if (voiceCloning == "true") cfgVoiceCloningEnabled = true
@@ -300,16 +324,6 @@ class LinguaConfig{
             return
         }
         cfgApiKey = apiKey
-        saveConfig()
-    }
-    
-    setEnvironment(environment: String) {
-        if(environment==null || environment.trim() == "") {
-            println("Valor de environment inválido: " + environment + ". Deve ser uma string não vazia.")
-            // em breve aplicar para exibir um toast
-            return
-        }
-        cfgEnvironment = environment
         saveConfig()
     }
 

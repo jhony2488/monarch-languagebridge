@@ -6,12 +6,25 @@ import java.nio.file.Path
 import java.nio.file.Paths
 import java.nio.file.StandardCopyOption
 import java.lang.Thread
+import java.lang.System
 import java.security.DigestInputStream
 import java.security.MessageDigest;
 import java.util.HexFormat
 import java.io.OutputStream
 
 findProjectRoot(): String {
+    var configuredRoot = System.getenv("LINGUABRIDGE_PROJECT_ROOT")
+    if (configuredRoot != null && configuredRoot.trim() != "") {
+        Path configuredPath = Paths.get(configuredRoot).toAbsolutePath().normalize()
+        if (Files.exists(Paths.get(configuredPath.toString(), "kof.toml")) ||
+            Files.exists(Paths.get(configuredPath.toString(), ".git"))) {
+            return configuredPath.toString()
+        }
+        throw new IllegalArgumentException(
+            "LINGUABRIDGE_PROJECT_ROOT não aponta para a raiz do projeto: " + configuredRoot
+        )
+    }
+
     String currentDir = Paths.get("").toAbsolutePath().toString()
     Path path = Paths.get(currentDir)
 
@@ -24,7 +37,9 @@ findProjectRoot(): String {
         path = path.getParent()
     }
 
-    return currentDir
+    throw new IllegalStateException(
+        "Raiz do projeto não encontrada. Defina LINGUABRIDGE_PROJECT_ROOT."
+    )
 }
 
 setup_models(environment: String) {

@@ -5,6 +5,7 @@ import java.lang.System
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
+import java.nio.charset.StandardCharsets
 import java.util.ArrayList
 import java.util.List
 import java.util.concurrent.ExecutorService
@@ -61,6 +62,10 @@ class DatabaseConfig {
     }
 
     connectionDatabase(){
+        if (database != "") {
+            return
+        }
+
         Path databasePath = Paths.get(path)
         Path parent = databasePath.getParent()
         if (parent != null) {
@@ -117,22 +122,74 @@ class DatabaseConfig {
         })
     }
 
-    void executeMultiQueryFromFile(String filePath) {
-        if (database == "") return
-
-        Path path = Paths.get(filePath)
-        if (!Files.exists(path)) {
-            println("Arquivo de migração não encontrado: " + filePath)
-            return
+    executeMultiQueryFromFile(filePath: String, version: Int): Int {
+        if (database == "") {
+            throw new IllegalStateException("Banco de dados não está conectado.")
+        }
+        if (version < 1) {
+            throw new IllegalArgumentException("A versão da migração deve ser positiva.")
         }
 
-        String content = new String(Files.readAllBytes(path))
-        String[] sqlExecutions = content.split(";")
+        Path path = Paths.get(filePath).toAbsolutePath().normalize()
+        if (!Files.exists(path)) {
+            throw new IllegalArgumentException("Arquivo de migração não encontrado: " + path)
+        }
 
-        executeMulti(sqlExecutions)
+        String content = new String(Files.readAllBytes(path), StandardCharsets.UTF_8)
+        if (!content.contains("-- @statement")) {
+            throw new IllegalArgumentException(
+                "O arquivo de migração deve separar cada comando com o marcador -- @statement."
+            )
+        }
+
+        Int trackingResult = db.execute(
+            database,
+            "CREATE TABLE IF NOT EXISTS schema_migrations (" +
+            "version INTEGER PRIMARY KEY, " +
+            "name TEXT NOT NULL, " +
+            "applied_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')))"
+        )
+        if (trackingResult < 0) {
+            throw new RuntimeException("Não foi possível inicializar o controle de migrações.")
+        }
+
+        val appliedMigrations = db.query(
+            database,
+            "SELECT 1 FROM schema_migrations WHERE version = " + version + " LIMIT 1"
+        )
+        for (var appliedMigration in appliedMigrations) {
+            return 0
+        }
+
+        String[] sqlExecutions = content.split("-- @statement")
+        database.withTransaction(() -> {
+            for (var sqlExecution in sqlExecutions) {
+                String statement = sqlExecution.trim()
+                if (statement != "") {
+                    Int result = db.execute(database, statement)
+                    if (result < 0) {
+                        throw new RuntimeException("Falha ao executar comando da migração: " + statement)
+                    }
+                }
+            }
+
+            Int versionResult = db.execute(
+                database,
+                "INSERT INTO schema_migrations (version, name) VALUES (" +
+                version + ", 'migration_" + version + "')"
+            )
+            if (versionResult < 0) {
+                throw new RuntimeException("Não foi possível registrar a versão da migração " + version + ".")
+            }
+        })
+
+        return 1
     }
 
     disconnectionDatabase(){
-        db.close(database)
+        if (database != "") {
+            db.close(database)
+            database = ""
+        }
     }
 }

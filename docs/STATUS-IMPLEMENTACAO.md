@@ -18,18 +18,25 @@ Este checklist acompanha o progresso do código em relação à visão funcional
 - [x] Script gera `configs/lingua.cfg` com as opções iniciais e comentários de valores possíveis.
 - [x] Fazer o gerador preservar configuração existente e/ou pedir confirmação antes de sobrescrevê-la.
 - [x] Validar valores e intervalos das configurações antes de salvá-las.
-- [x] Usar o diretório de configuração calculado pelo sistema operacional; hoje o caminho efetivo ainda é relativo ao projeto.
+- [x] Resolver os diretórios de configuração e modelos por ambiente: raiz do projeto em `development` e diretórios do usuário em `production`.
+- [x] Localizar a raiz do projeto automaticamente, procurando `kof.toml` ou `.git` no diretório atual e nos diretórios ancestrais.
+- [x] Permitir sobrescrever a detecção da raiz com a variável de ambiente `LINGUABRIDGE_PROJECT_ROOT`; se definida, ela deve apontar para a raiz do repositório.
+- [x] Gravar caminhos absolutos dos modelos na configuração de `development`, evitando dependência do diretório atual ao iniciar o app.
 - [x] Remover dependência de `cmd.exe` da leitura e gravação da configuração.
 - [ ] Conectar os valores carregados aos módulos que devem consumi-los.
+
+> `System.getenv("LINGUABRIDGE_PROJECT_ROOT")` lê uma variável de ambiente do sistema; não é uma chave de `lingua.cfg`. Normalmente a detecção automática basta. Se o app ou um script for iniciado fora do repositório, defina-a com o caminho absoluto da raiz, por exemplo no PowerShell: `$env:LINGUABRIDGE_PROJECT_ROOT = "C:\caminho\para\monarch-linguabridge"`.
 
 ## Preparação do modelo
 
 - [x] Criar a pasta `models/` quando necessário.
 - [x] Baixar o modelo para um arquivo temporário e movê-lo para o nome final após a cópia.
 - [x] Ignorar o download quando o arquivo final já existe e ultrapassa o tamanho mínimo configurado no script.
-- [x] Baixar `multilingual-e5-small`,`Qwen3-TTS-12Hz-0.6B-Base`,`Qwen2.5-3B-Instruct-Q4_K_M` em GGUF Q8_0 para `models/*`, usando Java/Kof, revisão fixada e conferência do tamanho.
+- [x] Baixar `multilingual-e5-small` em GGUF Q8_0, `Qwen3-TTS-12Hz-0.6B-Base` e `Qwen2.5-3B-Instruct-Q4_K_M` usando Java/Kof, revisões fixadas e conferência de tamanho/checksum.
+- [x] Usar `models/` na raiz do projeto em `development` e o diretório de dados do usuário apropriado ao sistema operacional em `production`.
 - [x] Validar o arquivo por checksum ou mecanismo equivalente.
-- [x] Tratar falhas de rede, download incompleto, retry e retomada.
+- [x] Repetir tentativas de download quando as verificações de integridade/tamanho falham.
+- [ ] Retomar downloads interrompidos a partir dos bytes já baixados, sem reiniciar o arquivo.
 
 ## Fronteira de dependências e runtime local
 
@@ -95,11 +102,14 @@ Regra do projeto: o código Kof usa somente recursos nativos do Kof e da bibliot
 
 ### Banco SQLite
 
-- [ ] Definir o esquema local para histórico mínimo de calls, vocabulário, correções, preferências e metadados; não persistir áudio bruto por padrão.
-- [ ] Verificar se SQLite pode ser usado sem dependências externas: o JDK não inclui um driver SQLite/JDBC; se não for viável dentro da filosofia do projeto, reavaliar o formato de persistência em vez de adicionar silenciosamente uma biblioteca.
-- [ ] Implementar `DatabaseConfig` e `DatabaseService` usando o mecanismo de persistência aprovado, centralizando caminho, abertura e fechamento do banco.
-- [ ] Inicializar a conexão do banco na aplicação e disponibilizar o serviço aos módulos que precisam consultar ou persistir dados; encerrar a conexão de forma controlada.
-- [ ] Implementar migrações versionadas com registro das versões aplicadas, execução ordenada e transação; registrar cada versão somente após sucesso e interromper a inicialização se uma migração falhar.
+- [x] Definir o esquema local para histórico de calls, vocabulário, correções e metadados; manter configurações/preferências no `lingua.cfg` e não persistir áudio bruto de calls por padrão.
+- [ ] Confirmar em execução se `kof.db` disponibiliza o driver SQLite/JDBC necessário sem adicionar dependência externa.
+- [x] Implementar `DatabaseConfig` e `DatabaseService` para conexão, fechamento e coordenação da migração.
+- [ ] Resolver o caminho do arquivo SQLite de `development` com base na raiz do projeto; atualmente `./configs/lingua.sqlite` ainda depende do diretório de trabalho.
+- [x] Implementar o controle da migração versão 1: criar `schema_migrations`, ignorar versão já aplicada, executar comandos delimitados por `-- @statement` em transação e registrar a versão somente após sucesso.
+- [ ] Integrar `DatabaseService` à inicialização da aplicação e interromper o startup se a migração falhar; atualmente `main.kf` ainda não inicia o serviço.
+- [ ] Validar o fluxo com o driver SQLite real, incluindo primeira execução, execução repetida e rollback após falha.
+- [ ] Corrigir os tipos `Callback<...>` usados pelos métodos assíncronos de `DatabaseConfig`; a checagem isolada do arquivo ainda acusa tipos não definidos.
 - [ ] Exportar e importar um backup consistente do banco, incluindo versão do esquema e validação antes de substituir dados.
 - [ ] Proteger dados pessoais no banco e nos backups; documentar retenção, exclusão e restauração.
 - [ ] Testar backup/restore com operações concorrentes e bancos de versões anteriores.
@@ -115,7 +125,9 @@ Regra do projeto: o código Kof usa somente recursos nativos do Kof e da bibliot
 
 ## Testes e validação
 
-- [x] `kof check src --target jvm` executado em 30/12/2026 sem erros reportados.
+- [x] `kof check` passou para `src/main.kf`, `src/lingua_bridge/lingua_config.kf`, `scripts/setup_config_file.kf` e `scripts/setup_models.kf` em 01/01/2027.
+- [ ] Validar `scripts/setup_all.kf` de ponta a ponta; a checagem isolada ainda não resolve `setup_config_file` e `setup_models`.
+- [ ] Validar a checagem do pacote de banco em conjunto; além dos tipos `Callback` pendentes, a checagem isolada de `database_service.kf` não resolve `DatabaseConfig`.
 - [ ] Substituir a asserção de igualdade trivial do teste local por testes do comportamento do runtime.
 - [ ] Implementar testes para o runtime em nuvem.
 - [ ] Definir um comando de validação automatizada que cubra os módulos relevantes.

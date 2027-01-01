@@ -1,0 +1,60 @@
+package lingua_bridge
+
+import java.lang.System
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.Paths
+
+class DatabaseService {
+    private DatabaseConfig config
+
+    constructor(environment: String) {
+        config = DatabaseConfig(environment)
+    }
+
+    connectionDatabase() {
+        config.connectionDatabase()
+    }
+
+    disconnectionDatabase() {
+        config.disconnectionDatabase()
+    }
+
+    findProjectRoot(): String {
+        var configuredRoot = System.getenv("LINGUABRIDGE_PROJECT_ROOT")
+        if (configuredRoot != null && configuredRoot.trim() != "") {
+            Path configuredPath = Paths.get(configuredRoot).toAbsolutePath().normalize()
+            if (Files.exists(Paths.get(configuredPath.toString(), "kof.toml")) ||
+                Files.exists(Paths.get(configuredPath.toString(), ".git"))) {
+                return configuredPath.toString()
+            }
+            throw new IllegalArgumentException(
+                "LINGUABRIDGE_PROJECT_ROOT não aponta para a raiz do projeto: " + configuredRoot
+            )
+        }
+
+        Path currentPath = Paths.get("").toAbsolutePath().normalize()
+        while (currentPath != null) {
+            if (Files.exists(Paths.get(currentPath.toString(), "kof.toml")) ||
+                Files.exists(Paths.get(currentPath.toString(), ".git"))) {
+                return currentPath.toString()
+            }
+            currentPath = currentPath.getParent()
+        }
+
+        throw new IllegalStateException(
+            "Raiz do projeto não encontrada. Defina LINGUABRIDGE_PROJECT_ROOT."
+        )
+    }
+
+    migrateDatabase(): Int {
+        var migrationPath = System.getenv("LINGUABRIDGE_MIGRATIONS_PATH")
+        if (migrationPath == null || migrationPath.trim() == "") {
+            migrationPath = Paths.get(
+                findProjectRoot(), "src", "lingua_bridge", "migrations", "migrations.sql"
+            ).toString()
+        }
+
+        return config.executeMultiQueryFromFile(migrationPath, 1)
+    }
+}
