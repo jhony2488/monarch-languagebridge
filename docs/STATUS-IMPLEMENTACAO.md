@@ -14,9 +14,9 @@ Este checklist acompanha o progresso do código em relação à visão funcional
 
 - [x] Manifesto Kof define o projeto e a raiz de fontes `src`.
 - [x] Existe um ponto de entrada em `src/main.kf`.
-- [ ] Fazer o ponto de entrada inicializar o LinguaBridge em vez de apenas imprimir uma mensagem.
+- [x] Fazer o ponto de entrada inicializar o LinguaBridge em vez de apenas imprimir uma mensagem.
 - [x] Script gera `configs/lingua.cfg` com as opções iniciais e comentários de valores possíveis.
-- [ ] Fazer o gerador preservar configuração existente ou pedir confirmação antes de sobrescrevê-la.
+- [x] Fazer o gerador preservar configuração existente e/ou pedir confirmação antes de sobrescrevê-la.
 - [ ] Validar valores e intervalos das configurações antes de salvá-las.
 - [ ] Usar o diretório de configuração calculado pelo sistema operacional; hoje o caminho efetivo ainda é relativo ao projeto.
 - [ ] Remover dependência de `cmd.exe` da leitura e gravação da configuração.

@@ -1,5 +1,22 @@
+import java.lang.System
+import java.util.Scanner
+
 setup_config_file(environment: String) {
-    var path = Path("configs/lingua.cfg")
+    val path = Path("configs/lingua.cfg")
+
+    if (path.exists()) {
+        println("A configuracao ja existe: " + path)
+        print("Sobrescrever? Digite S para confirmar; qualquer outra resposta cancela: ")
+
+        val scanner = new Scanner(System.in)
+        if (scanner.hasNextLine()) {
+            val resposta = scanner.nextLine().trim()
+            if (resposta != "S" && resposta != "s" && resposta != "SIM" && resposta != "sim") {
+                println("Cancelando sobrescrever config file...")
+                return
+            }
+        }
+    }
 
     path.parent().createDirectories()
     path.writeText(

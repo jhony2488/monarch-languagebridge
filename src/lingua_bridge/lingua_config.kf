@@ -254,6 +254,11 @@ class LinguaConfig{
     }
 
     setTtlMs(milliseconds: Int) {
+        if(milliseconds < 0){
+            println("Valor de ttlMs inválido: " + milliseconds + ". Deve ser maior ou igual a 0.")
+            // em breve aplicar para exibir um toast
+            return
+        }
         cfgTtlMs = milliseconds
         saveConfig()
     }
