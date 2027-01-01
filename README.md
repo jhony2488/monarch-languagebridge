@@ -31,7 +31,7 @@ Execute o script a partir da raiz do repositório:
 kof run scripts/setup_all.kf "development"
 ```
 
-O argumento `development` é passado ao gerador de configuração e gravado como `environment=development` em `configs/lingua.cfg`. Atualmente, ele é apenas informativo: não ativa configurações ou comportamentos diferentes no runtime.
+O argumento `development` é passado ao gerador de configuração e gravado como `environment=development` em `configs/lingua.cfg`. No runtime, o ambiente seleciona os caminhos de configuração e modelos apropriados. Em `development`, os caminhos relativos dos modelos são resolvidos a partir da raiz do projeto, não do diretório atual. Se a aplicação ou o script for iniciado fora dessa raiz, defina `LINGUABRIDGE_PROJECT_ROOT` com o caminho absoluto do repositório.
 
 O script gera novamente `configs/lingua.cfg` e inicia o download dos modelos. **Ele sobrescreve a configuração existente**, portanto faça uma cópia antes de executar se quiser preservar suas alterações. Os downloads exigem conexão com a internet e podem levar tempo devido ao tamanho dos modelos.
 
