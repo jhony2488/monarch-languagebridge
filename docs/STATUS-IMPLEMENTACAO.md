@@ -123,6 +123,13 @@ Regra do projeto: o código Kof usa somente recursos nativos do Kof e da bibliot
 
 ## Interface e temas
 
+- [ ] Projetar a tela de call internacional com idiomas, estado de conexão/captura e legenda original/traduzida, distinguindo resultados parciais e finais.
+- [ ] Adicionar controles visíveis para iniciar/encerrar a call, escolher idiomas e dispositivos de áudio e acompanhar o estado da captura.
+- [ ] Exibir sugestões curtas de resposta como texto opcional editável, que o usuário possa copiar ou descartar; nunca falar automaticamente em nome do usuário.
+- [ ] Projetar o fluxo de revisão de escrita técnica para Slack, Teams, PRs, issues e e-mails, mostrando texto original, sugestão e explicação antes de o usuário copiar ou aplicar.
+- [ ] Exibir o nível de assistência ativo e permitir alterá-lo manualmente, sem forçar o desmame.
+- [ ] Informar claramente quando o processamento é local ou externo e solicitar consentimento explícito antes de enviar conteúdo a um provider externo.
+- [ ] Quando a síntese de voz traduzida for implementada, oferecer controles para consentir, selecionar/remover a referência de voz e iniciar/interromper a reprodução; não habilitar clonagem por padrão.
 - [ ] Criar versões clara e escura do design da interface, mantendo componentes e hierarquia visual consistentes entre os temas.
 - [ ] Permitir que o usuário alterne entre os temas pela interface.
 - [ ] Persistir a preferência escolhida e restaurá-la ao iniciar a aplicação.
