@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="public/images/logo-full.svg" alt="Logo do Monarch LinguaBridge" width="700">
+</p>
+
 # Monarch LinguaBridge
 
 O **Monarch LinguaBridge** é a especificação funcional e técnica do subsistema `monarch.lingua_bridge` do Monarch OS. Ele combina legenda ao vivo, assistência de resposta, revisão de escrita técnica e desmame gradual da dependência linguística.

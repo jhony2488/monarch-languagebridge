@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="strongGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="10" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="innerGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <linearGradient id="full-cyanGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#00E5FF;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#00D4FF;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#00BCD4;stop-opacity:1" />
+    </linearGradient>
+
+    <linearGradient id="full-violetGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#A855F7;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#7C3AED;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#6D28D9;stop-opacity:1" />
+    </linearGradient>
+
+    <linearGradient id="full-bridgeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#7C3AED;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#00E5FF;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#7C3AED;stop-opacity:1" />
+    </linearGradient>
+
+    <linearGradient id="full-rimLightGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00E5FF;stop-opacity:0.4" />
+      <stop offset="50%" style="stop-color:#A855F7;stop-opacity:0.4" />
+      <stop offset="100%" style="stop-color:#00E5FF;stop-opacity:0.4" />
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="400" fill="#0B0F17" rx="16" />
+
+  <g transform="translate(220, 200)" filter="url(#strongGlow)">
+    <path d="M0 -130 L113 -65 L113 65 L0 130 L-113 65 L-113 -65 Z"
+          fill="none" stroke="url(#full-cyanGradient)" stroke-width="5" stroke-linejoin="miter"/>
+    <path d="M0 -110 L95 -55 L95 55 L0 110 L-95 55 L-95 -55 Z"
+          fill="none" stroke="url(#full-violetGradient)" stroke-width="3" stroke-linejoin="miter"/>
+
+    <g stroke="#00E5FF" stroke-width="2" fill="none" opacity="0.6">
+      <path d="M-105 -60 L-113 -65 L-105 -70"/>
+      <path d="M105 -60 L113 -65 L105 -70"/>
+      <path d="M-105 60 L-113 65 L-105 70"/>
+      <path d="M105 60 L113 65 L105 70"/>
+    </g>
+  </g> 
+
+  <!-- Enhanced sound waves with circular patterns and vertical bars - centered and larger -->
+  <g transform="translate(220, 200)" filter="url(#glow)">
+    <!-- Concentric circular sound waves -->
+    <circle cx="0" cy="0" r="18" fill="none" stroke="url(#full-cyanGradient)" stroke-width="3"/>
+    <circle cx="0" cy="0" r="30" fill="none" stroke="url(#full-violetGradient)" stroke-width="2.5" opacity="0.8"/>
+    <circle cx="0" cy="0" r="42" fill="none" stroke="url(#full-cyanGradient)" stroke-width="2" opacity="0.6"/>
+    <circle cx="0" cy="0" r="54" fill="none" stroke="url(#full-violetGradient)" stroke-width="1.5" opacity="0.4"/>
+    <circle cx="0" cy="0" r="66" fill="none" stroke="url(#full-cyanGradient)" stroke-width="1" opacity="0.2"/>
+
+    <!-- Dynamic vertical sound bars -->
+    <g stroke="#00E5FF" stroke-width="3" stroke-linecap="round" opacity="0.9">
+      <line x1="-50" y1="-20" x2="-50" y2="20"/>
+      <line x1="-35" y1="-30" x2="-35" y2="30"/>
+      <line x1="-20" y1="-25" x2="-20" y2="25"/>
+      <line x1="-5" y1="-35" x2="-5" y2="35"/>
+      <line x1="5" y1="-35" x2="5" y2="35"/>
+      <line x1="20" y1="-25" x2="20" y2="25"/>
+      <line x1="35" y1="-30" x2="35" y2="30"/>
+      <line x1="50" y1="-20" x2="50" y2="20"/>
+    </g>
+
+    <!-- Center glow point -->
+    <circle cx="0" cy="0" r="10" fill="#00E5FF" filter="url(#strongGlow)"/>
+  </g>
+
+
+
+  <g transform="translate(500, 155)">
+    <text x="105" y="30" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="72" font-weight="900" fill="#FFFFFF" letter-spacing="8" filter="url(#glow)">
+      MONARCH
+    </text>
+    <text x="105" y="30" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="72" font-weight="900" fill="none" stroke="url(#full-rimLightGradient)" stroke-width="2" letter-spacing="8">
+      MONARCH
+    </text>
+  </g>
+
+  <g transform="translate(500, 205)">
+    <text x="100" y="20" text-anchor="middle" font-family="Arial, sans-serif" font-size="32" font-weight="bold" fill="url(#full-cyanGradient)" letter-spacing="10" filter="url(#glow)">
+      LINGUABRIDGE
+    </text>
+  </g>
+
+  <g transform="translate(500, 255)">
+    <text x="100" y="0" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="normal" fill="#78909C" letter-spacing="4">
+      LOCAL-FIRST LANGUAGE SUBSYSTEM
+    </text>
+  </g>
+
+  <!-- Bottom panel with text -->
+  <g transform="translate(120, 340)">
+    <rect x="-50" y="-30" width="305" height="35" fill="#0B0F17" stroke="url(#full-cyanGradient)" stroke-width="2" rx="8" filter="url(#glow)"/>
+    <text x="105" y="-6" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#00E5FF" letter-spacing="3">
+      SOUND TRANSLATION SYSTEM
+    </text>
+  </g>
+
+  <g stroke="#A855F7" stroke-width="2" fill="none" opacity="0.5">
+    <path d="M20 20 L20 40 L40 40"/>
+    <path d="M880 20 L880 40 L860 40"/>
+    <path d="M20 380 L20 360 L40 360"/>
+    <path d="M880 380 L880 360 L860 360"/>
+  </g>
+
+  <g opacity="0.3">
+    <circle cx="100" cy="100" r="2" fill="#00E5FF" filter="url(#glow)"/>
+    <circle cx="800" cy="80" r="2" fill="#A855F7" filter="url(#glow)"/>
+    <circle cx="80" cy="300" r="2" fill="#00E5FF" filter="url(#glow)"/>
+    <circle cx="820" cy="320" r="2" fill="#A855F7" filter="url(#glow)"/>
+  </g>
+</svg>
