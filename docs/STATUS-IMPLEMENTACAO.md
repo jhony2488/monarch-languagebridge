@@ -36,7 +36,6 @@ Este checklist acompanha o progresso do código em relação à visão funcional
 - [x] Usar `models/` na raiz do projeto em `development` e o diretório de dados do usuário apropriado ao sistema operacional em `production`.
 - [x] Validar o arquivo por checksum ou mecanismo equivalente.
 - [x] Repetir tentativas de download quando as verificações de integridade/tamanho falham.
-- [ ] Retomar downloads interrompidos a partir dos bytes já baixados, sem reiniciar o arquivo.
 
 ## Fronteira de dependências e runtime local
 
